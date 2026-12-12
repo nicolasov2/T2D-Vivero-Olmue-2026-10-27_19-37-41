@@ -5,8 +5,8 @@ using UnityEngine.SceneManagement;
 namespace T2D.Juego
 {
     /// <summary>
-    /// UT 1755. When the match ends, stops the game and shows a centred panel with the result and a
-    /// button that loads the level again from scratch.
+    /// UT 1755 (victory) and 1756 (defeat). When the match ends, stops the game and shows a centred
+    /// panel with the result and a button that loads the level again from scratch.
     /// </summary>
     [RequireComponent(typeof(Partida), typeof(ZonasDeInterfaz))]
     public sealed class PantallaFinDePartida : MonoBehaviour, IParteDePartida
@@ -65,7 +65,11 @@ namespace T2D.Juego
             y += AltoTitulo;
             GUI.Label(new Rect(panel.x + Margen, y, Ancho - (2f * Margen), AltoLinea), $"Eventos neutralizados: {estado.Neutralizados}", EstiloInterfaz.Texto);
             y += AltoLinea;
-            GUI.Label(new Rect(panel.x + Margen, y, Ancho - (2f * Margen), AltoLinea), $"Agua del silo: {_partida.Nivel.Silo.Agua}", EstiloInterfaz.Texto);
+            if (_fase == FasePartida.Victoria)
+            {
+                GUI.Label(new Rect(panel.x + Margen, y, Ancho - (2f * Margen), AltoLinea), $"Agua del silo: {_partida.Nivel.Silo.Agua}", EstiloInterfaz.Texto);
+            }
+
             var boton = new Rect(panel.x + ((Ancho - AnchoBoton) / 2f), panel.yMax - Margen - AltoBoton, AnchoBoton, AltoBoton);
             if (GUI.Button(boton, TextoBoton(_fase), EstiloInterfaz.Boton))
             {
@@ -77,6 +81,7 @@ namespace T2D.Juego
         public static string Titulo(FasePartida fase) => fase switch
         {
             FasePartida.Victoria => "¡Vivero a salvo!",
+            FasePartida.Derrota => "El silo se agotó",
             _ => throw new System.ArgumentOutOfRangeException(nameof(fase), fase, "La partida no terminó en esa fase."),
         };
 
@@ -84,6 +89,7 @@ namespace T2D.Juego
         public static string TextoBoton(FasePartida fase) => fase switch
         {
             FasePartida.Victoria => "Jugar de nuevo",
+            FasePartida.Derrota => "Reintentar",
             _ => throw new System.ArgumentOutOfRangeException(nameof(fase), fase, "La partida no terminó en esa fase."),
         };
 
