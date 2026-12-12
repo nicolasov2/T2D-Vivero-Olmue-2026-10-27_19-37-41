@@ -16,9 +16,9 @@ Una tarea a la vez, en una rama `feature/<UT>-<nombre>` y con su PR. Cada tarea 
 | T10 | 1749 | Botón en el panel, `VistaNodoSolar` y texto de producción | CA-1749-1, CA-1749-5 | Monserrat | [ ] |
 | T11 | 1751 | Intensidad en eventos y `Microaspersor` con tests | CA-1751-1 a CA-1751-4 | Monserrat | [ ] |
 | T12 | 1751 | Gotas con pool e intensidad visible en el evento | CA-1751-5 | Monserrat | [ ] |
-| T13 | 1755 | `EstadoDePartida` y `TotalDeEventos` con tests. Cubre lo de la 1754, que quedó fuera | CA-1754-1 a CA-1754-5 | Nicolás | [ ] |
+| T13 | 1755 | `EstadoDePartida` y `TotalDeEventos` con tests. Cubre lo de la 1754, que quedó fuera | CA-1754-1 a CA-1754-5 | Nicolás | Hecho en su PR, falta probar en Unity |
 | T14 | 1756 | Pantalla de derrota y Reintentar | CA-1756-1, CA-1756-2 | Nicolás | [ ] |
-| T15 | 1755 | Pantalla de victoria y Jugar de nuevo | CA-1755-1, CA-1755-2 | Nicolás | [ ] |
+| T15 | 1755 | Pantalla de victoria y Jugar de nuevo | CA-1755-1, CA-1755-2 | Nicolás | Hecho en su PR, falta probar en Unity |
 | T16 | 1708 | `DetectorDeCaidas` con tests | CA-1708-1, CA-1708-2 | Nicolás | [ ] |
 | T17 | 1708 | Sonido generado en código, parpadeo y botón de silencio | CA-1708-3, CA-1708-4, CA-1708-5 | Nicolás | [ ] |
 | T18 | 1702 | `RegistroDeLogros` con tests | CA-1702-1, CA-1702-3 | Ryan | [ ] |

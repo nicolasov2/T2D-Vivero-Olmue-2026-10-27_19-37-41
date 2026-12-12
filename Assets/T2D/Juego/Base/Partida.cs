@@ -92,6 +92,7 @@ namespace T2D.Juego
         private void AsegurarPartesDelSprint2()
         {
             Asegurar<RotuloDeSilo>();
+            Asegurar<PantallaFinDePartida>();
         }
 
         private void Asegurar<T>() where T : Component

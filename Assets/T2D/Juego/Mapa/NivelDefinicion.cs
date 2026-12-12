@@ -20,6 +20,9 @@ namespace T2D.Juego
         // UT 1750. No [Min]: a value of 0 or less must reach ConstructorDeNivel so the console explains it.
         [Tooltip("Agua con la que parte el silo. Debe ser mayor que 0; si no, la partida no parte.")]
         [SerializeField] private int capacidadSilo = 200;
+        // UT 1755. No [Min]: a value of 0 or less must reach ConstructorDeNivel so the console explains it.
+        [Tooltip("Eventos que trae el nivel. Cuando terminan todos y el silo tiene agua, se gana.")]
+        [SerializeField] private int totalDeEventos = 12;
         [SerializeField, Min(0)] private int aguaInicial = 300;
         [SerializeField, Min(0)] private int energiaInicial = 150;
         [SerializeField] private List<RutaSerializada> rutas = NivelDeEjemplo.Rutas();
@@ -41,6 +44,7 @@ namespace T2D.Juego
             PosicionSilo = APosicion(silo),
             CapacidadSilo = capacidadSilo,
             CreditosIniciales = new Costo(aguaInicial, energiaInicial),
+            TotalDeEventos = totalDeEventos,
             Rutas = rutas.Select(ruta => (IReadOnlyList<Posicion>)ruta.Puntos.Select(APosicion).ToList()).ToList(),
             Pasillos = pasillos.Select(pasillo => pasillo.ADatos()).ToList(),
             Bloqueadas = bloqueadas.Select(APosicion).ToList(),
