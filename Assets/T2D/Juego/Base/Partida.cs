@@ -93,6 +93,7 @@ namespace T2D.Juego
         {
             Asegurar<RotuloDeSilo>();
             Asegurar<PantallaFinDePartida>();
+            Asegurar<AlertasSonoras>();
         }
 
         private void Asegurar<T>() where T : Component

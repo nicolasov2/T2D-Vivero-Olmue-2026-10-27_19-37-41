@@ -25,6 +25,10 @@ namespace T2D.Juego
         [SerializeField] private int totalDeEventos = 12;
         [SerializeField, Min(0)] private int aguaInicial = 300;
         [SerializeField, Min(0)] private int energiaInicial = 150;
+        [Tooltip("UT 1708. Puntos de hidratación que tiene que perder un pasillo para sonar. Con 0 usa 20.")]
+        [SerializeField, Min(0)] private int umbralDeAlerta = DetectorDeCaidas.UmbralPorDefecto;
+        [Tooltip("UT 1708. Segundos en que tiene que pasar la caída. Con 0 usa 5.")]
+        [SerializeField, Min(0f)] private float ventanaDeAlertaSegundos = DetectorDeCaidas.VentanaPorDefecto;
         [SerializeField] private List<RutaSerializada> rutas = NivelDeEjemplo.Rutas();
         [SerializeField] private List<PasilloSerializado> pasillos = NivelDeEjemplo.Pasillos();
         [SerializeField] private List<Vector2Int> bloqueadas = NivelDeEjemplo.Bloqueadas();
@@ -34,6 +38,12 @@ namespace T2D.Juego
 
         /// <summary>Routes as edited.</summary>
         public IReadOnlyList<RutaSerializada> Rutas => rutas;
+
+        /// <summary>UT 1708. Hydration drop that raises an alert; 0 means the default.</summary>
+        public int UmbralDeAlerta => umbralDeAlerta;
+
+        /// <summary>UT 1708. Seconds in which the drop must happen; 0 means the default.</summary>
+        public float VentanaDeAlertaSegundos => ventanaDeAlertaSegundos;
 
         /// <summary>Unvalidated domain data; <see cref="ConstructorDeNivel"/> checks it.</summary>
         public DatosDeNivel ADatos() => new DatosDeNivel

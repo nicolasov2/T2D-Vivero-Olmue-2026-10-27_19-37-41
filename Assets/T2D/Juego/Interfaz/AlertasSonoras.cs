@@ -1,0 +1,110 @@
+using System.Collections.Generic;
+using T2D.Dominio;
+using UnityEngine;
+
+namespace T2D.Juego
+{
+    /// <summary>
+    /// UT 1708. Beeps when a seedling row loses a lot of hydration at once and makes its label blink
+    /// in red. The sound button of the top bar silences the beep but not the blinking.
+    /// </summary>
+    [RequireComponent(typeof(Partida), typeof(ZonasDeInterfaz))]
+    public sealed class AlertasSonoras : MonoBehaviour, IParteDePartida
+    {
+        private const float SegundosParpadeando = 2f;
+        private const float ParpadeosPorSegundo = 4f;
+        private const int Frecuencia = 44100;
+        private const float SegundosDelPitido = 0.25f;
+        private const float TonoHz = 880f;
+        private const float Volumen = 0.4f;
+        private const float XBoton = 680f;
+        private const float YBoton = 10f;
+        private const float AnchoBoton = 120f;
+        private const float AltoBoton = 28f;
+
+        private readonly Dictionary<PasilloDePlantines, float> _parpadeoHasta = new Dictionary<PasilloDePlantines, float>();
+        private Partida _partida;
+        private ZonasDeInterfaz _zonas;
+        private DetectorDeCaidas _detector;
+        private AudioSource _parlante;
+        private AudioClip _pitido;
+
+        /// <summary>True until the player silences the alerts. Sound is on by default.</summary>
+        public bool SonidoActivo { get; private set; } = true;
+
+        /// <inheritdoc />
+        public void Inicializar(Partida partida)
+        {
+            _partida = partida;
+            _zonas = GetComponent<ZonasDeInterfaz>();
+            _detector = DetectorDeCaidas.ConValoresDelNivel(partida.Definicion.UmbralDeAlerta, partida.Definicion.VentanaDeAlertaSegundos);
+            _parlante = gameObject.AddComponent<AudioSource>();
+            _parlante.playOnAwake = false;
+            _pitido = CrearPitido();
+        }
+
+        /// <summary>True while the label of the row must blink.</summary>
+        public bool EstaParpadeando(PasilloDePlantines pasillo) =>
+            _parpadeoHasta.TryGetValue(pasillo, out var hasta) && Time.time < hasta;
+
+        /// <summary>True on the visible half of each blink.</summary>
+        public static bool FaseVisible() => Mathf.FloorToInt(Time.time * ParpadeosPorSegundo * 2f) % 2 == 0;
+
+        private void Update()
+        {
+            if (_partida == null)
+            {
+                return;
+            }
+
+            foreach (var pasillo in _partida.Nivel.Pasillos.Pasillos)
+            {
+                if (_detector.Observar(pasillo, pasillo.Hidratacion.Actual, Time.time))
+                {
+                    Alertar(pasillo);
+                }
+            }
+        }
+
+        private void Alertar(PasilloDePlantines pasillo)
+        {
+            _parpadeoHasta[pasillo] = Time.time + SegundosParpadeando;
+            if (SonidoActivo)
+            {
+                _parlante.PlayOneShot(_pitido, Volumen);
+            }
+        }
+
+        private void OnGUI()
+        {
+            if (_partida == null)
+            {
+                return;
+            }
+
+            EstiloInterfaz.AplicarEscala();
+            var boton = new Rect(XBoton, YBoton, AnchoBoton, AltoBoton);
+            _zonas.Registrar(boton);
+            if (GUI.Button(boton, SonidoActivo ? "Sonido sí" : "Sonido no", EstiloInterfaz.Boton))
+            {
+                SonidoActivo = !SonidoActivo;
+            }
+        }
+
+        // Generated in code so no audio file has to be committed (plan D13).
+        private static AudioClip CrearPitido()
+        {
+            var muestras = Mathf.RoundToInt(Frecuencia * SegundosDelPitido);
+            var datos = new float[muestras];
+            for (var i = 0; i < muestras; i++)
+            {
+                var envolvente = 1f - ((float)i / muestras);
+                datos[i] = Mathf.Sin(2f * Mathf.PI * TonoHz * i / Frecuencia) * envolvente;
+            }
+
+            var clip = AudioClip.Create("Alerta", muestras, 1, Frecuencia, false);
+            clip.SetData(datos, 0);
+            return clip;
+        }
+    }
+}
