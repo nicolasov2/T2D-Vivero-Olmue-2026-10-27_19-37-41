@@ -17,7 +17,9 @@ namespace T2D.Juego
         [SerializeField, Min(1)] private int ancho = 16;
         [SerializeField, Min(1)] private int alto = 9;
         [SerializeField] private Vector2Int silo = new Vector2Int(15, 4);
-        [SerializeField, Min(1)] private int capacidadSilo = 200;
+        // UT 1750. No [Min]: a value of 0 or less must reach ConstructorDeNivel so the console explains it.
+        [Tooltip("Agua con la que parte el silo. Debe ser mayor que 0; si no, la partida no parte.")]
+        [SerializeField] private int capacidadSilo = 200;
         [SerializeField, Min(0)] private int aguaInicial = 300;
         [SerializeField, Min(0)] private int energiaInicial = 150;
         [SerializeField] private List<RutaSerializada> rutas = NivelDeEjemplo.Rutas();
