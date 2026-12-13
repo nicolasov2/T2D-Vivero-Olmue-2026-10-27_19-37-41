@@ -12,18 +12,25 @@ namespace T2D.Juego
     public sealed class VistaEventoEstres : MonoBehaviour
     {
         private const float OpacidadAlcance = 0.18f;
+        private const float TamanoEtiquetaIntensidad = 22f;
 
         private Nivel _nivel;
         private VistaMapa _mapa;
+        private Camera _camara;
         private EventoEstres _evento;
         private Action<VistaEventoEstres> _alTerminar;
         private SpriteRenderer _alcance;
+        private GUIStyle _estiloIntensidad;
+
+        /// <summary>Domain event bound to this pooled view, or null while it is available.</summary>
+        public EventoEstres Evento => _evento;
 
         /// <summary>Called once when the pool creates the instance.</summary>
         public void Configurar(Partida partida)
         {
             _nivel = partida.Nivel;
             _mapa = partida.GetComponent<VistaMapa>();
+            _camara = partida.Camara;
             if (partida.MaterialSprites != null)
             {
                 GetComponent<SpriteRenderer>().sharedMaterial = partida.MaterialSprites;
@@ -60,15 +67,52 @@ namespace T2D.Juego
 
         private void Update()
         {
-            if (_evento == null || _evento.Avanzar(Time.deltaTime, _nivel) != AvanceEvento.LlegoAlSilo)
+            if (_evento == null)
             {
                 return;
             }
 
+            if (_evento.Neutralizado)
+            {
+                Terminar();
+                return;
+            }
+
+            if (_evento.Avanzar(Time.deltaTime, _nivel) != AvanceEvento.LlegoAlSilo)
+            {
+                return;
+            }
+
+            Terminar();
+        }
+
+        private void Terminar()
+        {
             var alTerminar = _alTerminar;
             _evento = null;
             _alTerminar = null;
             alTerminar(this);
+        }
+
+        private void OnGUI()
+        {
+            if (_evento == null || _evento.Neutralizado)
+            {
+                return;
+            }
+
+            EstiloInterfaz.AplicarEscala();
+            _estiloIntensidad ??= new GUIStyle(EstiloInterfaz.Chip)
+            {
+                fontSize = 11,
+                alignment = TextAnchor.MiddleCenter,
+            };
+            var punto = EstiloInterfaz.MundoAVirtual(_camara, transform.position);
+            GUI.Label(
+                new Rect(punto.x + 10f, punto.y - (TamanoEtiquetaIntensidad / 2f),
+                    TamanoEtiquetaIntensidad, TamanoEtiquetaIntensidad),
+                _evento.IntensidadRestante.ToString(),
+                _estiloIntensidad);
         }
     }
 }

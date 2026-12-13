@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using T2D.Dominio;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -25,9 +26,14 @@ namespace T2D.Juego
         private int _siguienteRuta;
         private bool _precalentado;
         private bool _ampliacionAvisada;
+        private readonly HashSet<VistaEventoEstres> _activos = new HashSet<VistaEventoEstres>();
 
         /// <summary>Kinds of event in spawn order.</summary>
         public IReadOnlyList<EventoDefinicionSO> Eventos => eventos;
+
+        /// <summary>UT 1751. Domain events currently moving on routes.</summary>
+        public IReadOnlyList<EventoEstres> EventosActivos =>
+            _activos.Select(vista => vista.Evento).Where(evento => evento != null).ToArray();
 
         private bool PuedeAparecer => _pool != null && _partida.Nivel.Rutas.Count > 0 && !_partida.Nivel.Silo.EstaAgotado;
 
@@ -94,7 +100,15 @@ namespace T2D.Juego
             _siguienteEvento = (_siguienteEvento + 1) % eventos.Length;
             var ruta = rutas[_siguienteRuta];
             _siguienteRuta = (_siguienteRuta + 1) % rutas.Count;
-            _pool.Get().Iniciar(new EventoEstres(definicion.ADefinicion(), ruta), definicion.Color, _pool.Release);
+            var vista = _pool.Get();
+            _activos.Add(vista);
+            vista.Iniciar(new EventoEstres(definicion.ADefinicion(), ruta), definicion.Color, AlTerminar);
+        }
+
+        private void AlTerminar(VistaEventoEstres vista)
+        {
+            _activos.Remove(vista);
+            _pool.Release(vista);
         }
 
         private VistaEventoEstres Crear()

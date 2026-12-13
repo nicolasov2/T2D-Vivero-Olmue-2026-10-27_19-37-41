@@ -15,4 +15,5 @@ MonoBehaviour:
   nombre: Ola de calor
   velocidad: 2
   danioAlSilo: 10
+  intensidad: 3
   color: {r: 0.9098039, g: 0.34901962, b: 0.047058824, a: 1}

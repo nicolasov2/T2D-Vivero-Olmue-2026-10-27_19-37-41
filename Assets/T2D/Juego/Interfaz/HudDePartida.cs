@@ -28,6 +28,7 @@ namespace T2D.Juego
         private ZonasDeInterfaz _zonas;
         private GeneradorDeEventos _generador;
         private bool _tieneGenerador;
+        private VistaMicroaspersor _microaspersor;
         private VistaMapa _mapa;
 
         /// <inheritdoc />
@@ -36,6 +37,7 @@ namespace T2D.Juego
             _partida = partida;
             _zonas = GetComponent<ZonasDeInterfaz>();
             _tieneGenerador = TryGetComponent(out _generador);
+            TryGetComponent(out _microaspersor);
             _mapa = GetComponent<VistaMapa>();
             partida.Nivel.Construccion.EstacionColocada += AlColocar;
             partida.Nivel.Construccion.EstacionDesmantelada += AlDesmantelar;
@@ -81,6 +83,11 @@ namespace T2D.Juego
             GUI.Box(barra, GUIContent.none, EstiloInterfaz.Caja);
             GUI.Label(new Rect(16f, 12f, 320f, 26f), $"T2D · {nivel.Nombre}", EstiloInterfaz.Titulo);
             GUI.Label(new Rect(360f, 13f, 300f, 26f), $"Agua {nivel.Creditos.Agua}   ·   Energía {nivel.Creditos.Energia}", EstiloInterfaz.Texto);
+            if (_microaspersor != null)
+            {
+                GUI.Label(new Rect(670f, 13f, 210f, 26f), $"Neutralizados {_microaspersor.EventosNeutralizados}", EstiloInterfaz.Texto);
+            }
+
             DibujarSilo(new Rect(EstiloInterfaz.AnchoVirtual - AnchoMedidor - 150f, 14f, AnchoMedidor, 20f), nivel.Silo.Fraccion, nivel.Silo.EstaAgotado);
         }
 

@@ -30,6 +30,7 @@ No ejecutes **T2D → Crear escena de prueba** salvo que la escena se rompa: reg
 | Tocar una casilla con la cámara elegida y luego **Confirmar** | Se instala la cámara y se descuentan los créditos (1687). **Cancelar** no cobra nada (1787). |
 | Tocar una cámara instalada | Muestra su radio (1687), su integridad (1689), el área que monitorea (1752) y el botón **Desmantelar** con el reembolso (1766). |
 | Tocar un pasillo de plantines | Rótulo con la especie, los plantines y la hidratación (1686, 1690). |
+| Riego automático de precisión | Las cámaras operativas riegan focos cubiertos cada 1,5 s: gastan 2 de agua y recuperan hasta 15 %; también reducen la intensidad de eventos y cuentan los neutralizados (1751). |
 
 Cada 4 segundos aparece un evento, en este orden: ola de calor (naranja), viento fuerte (azul) y vector de deshidratación (amarillo).
 
@@ -50,6 +51,7 @@ Los paneles laterales caben junto al mapa con la vista Game en 16:9 o más ancha
 | Plantín en cada casilla de pasillo | 1686, 1691 | Palto con hojas anchas, cítrico con hojas redondas y frutos. Se ponen café al secarse y quedan grises y caídos en 0 %. |
 | Rótulo sobre cada pasillo | 1690 | Hidratación en %. En rojo con "Seco" desde 30 % hacia abajo. |
 | Cobertura de cámaras y mapa térmico | 1752 | Solo las cámaras operativas cubren; el plantín pasa de verde a rojo según su estrés y los focos con hidratación de 30 % o menos muestran "!". |
+| Microaspersión y eventos neutralizados | 1751 | Gotas azules aparecen en las casillas afectadas; cada evento muestra su intensidad restante y el HUD cuenta los neutralizados. |
 | Disco alrededor de un evento | 1689, 1690 | Hasta dónde llega su efecto. La ola de calor no tiene, porque solo afecta al silo. |
 | Barra sobre cada cámara | 1689 | Integridad, de verde a rojo. |
 | Marco rojo y flechas | 1680 | Entrada de cada ruta y dirección hacia el silo. |
@@ -111,6 +113,7 @@ En cada fila, **T** es un test EditMode, en el archivo de tests de la UT. **M** 
 | 1690 · PA1–PA5 | T `PA1_`…`PA5_` · M: los pasillos junto a la ruta se ponen cafés y su rótulo baja la hidratación, sin pasar de 0. |
 | 1691 · PA1–PA3 | T `PA1_`…`PA3_` en `PlantasTests` · M: el rótulo dice "Hidratación 100 % · 0 marchitos" y baja al pasar un vector; con daño 60 en `Vector_de_deshidratacion` los plantines quedan grises y caídos. |
 | 1752 · PA2–PA4 | T `PA2_`…`PA4_` en `FocosCriticosTests` · M: instala cámaras y comprueba el degradado verde-rojo, el aviso "!" desde 30 % y que una cámara fuera de servicio no detecta. |
+| 1751 · PA1–PA4 | T `PA1_`…`PA4_` en `RiegoDePrecisionTests` · M: espera la recarga, verifica gasto de agua, hidratación, reducción de intensidad, neutralización sin daño al silo y contador. |
 | 1691 · PA4 Interfaz | M: toca un pasillo con marchitos; se leen completos la especie, la hidratación promedio y los marchitos. |
 
 ## Flujo en Worki para cada UT

@@ -12,6 +12,10 @@ namespace T2D.Juego
         [SerializeField, Min(0)] private int costoEnergia = 40;
         [SerializeField, Min(1)] private int radioCobertura = 2;
         [SerializeField, Min(1)] private int integridadMaxima = 3;
+        [SerializeField, Min(1)] private int potenciaRiego = 1;
+        [SerializeField, Min(0.1f)] private float recargaRiegoSegundos = 1.5f;
+        [SerializeField, Min(0)] private int aguaPorRafaga = 2;
+        [SerializeField, Min(0)] private int hidratacionPorRafaga = 15;
 
         private DefinicionEstacion _definicion;
 
@@ -20,7 +24,15 @@ namespace T2D.Juego
         /// it is rebuilt when the asset is edited.
         /// </summary>
         public DefinicionEstacion Definicion =>
-            _definicion ??= new DefinicionEstacion(nombre, new Costo(costoAgua, costoEnergia), radioCobertura, integridadMaxima);
+            _definicion ??= new DefinicionEstacion(
+                nombre,
+                new Costo(costoAgua, costoEnergia),
+                radioCobertura,
+                integridadMaxima,
+                Mathf.Max(1, potenciaRiego),
+                Mathf.Max(0.1f, recargaRiegoSegundos),
+                Mathf.Max(0, aguaPorRafaga),
+                Mathf.Max(0, hidratacionPorRafaga));
 
         private void OnEnable() => _definicion = null;
 

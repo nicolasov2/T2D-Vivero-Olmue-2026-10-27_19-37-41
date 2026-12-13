@@ -9,6 +9,9 @@ namespace T2D.Juego
         /// <summary>Active camera coverage behind the seedlings (1752).</summary>
         public const int Cobertura = 1;
 
+        /// <summary>Irrigation drops drawn above the seedlings.</summary>
+        public const int GotaRiego = 8;
+
         /// <summary>Arrows that show where each route goes (1680).</summary>
         public const int Flecha = 3;
 

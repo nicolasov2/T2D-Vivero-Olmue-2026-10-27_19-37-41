@@ -12,6 +12,7 @@ namespace T2D.Juego
         [SerializeField] private string nombre = "Evento de estrés";
         [SerializeField, Min(0.1f)] private float velocidad = 2f;
         [SerializeField, Min(0)] private int danioAlSilo = 10;
+        [SerializeField, Min(1)] private int intensidad = 3;
         [SerializeField] private Color color = Color.white;
 
         /// <summary>Name shown to the player.</summary>
@@ -21,7 +22,8 @@ namespace T2D.Juego
         public Color Color => color;
 
         /// <summary>Builds a fresh domain definition, so edits made during Play apply to the next event.</summary>
-        public DefinicionEvento ADefinicion() => new DefinicionEvento(nombre, velocidad, danioAlSilo, CrearEfecto());
+        public DefinicionEvento ADefinicion() =>
+            new DefinicionEvento(nombre, velocidad, danioAlSilo, CrearEfecto(), Mathf.Max(1, intensidad));
 
         /// <summary>What this kind of event does on every cell it enters.</summary>
         protected abstract IEfectoDeEvento CrearEfecto();
