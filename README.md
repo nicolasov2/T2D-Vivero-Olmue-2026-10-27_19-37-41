@@ -47,7 +47,7 @@ Los paneles laterales caben junto al mapa con la vista Game en 16:9 o más ancha
 
 | Elemento | UT | Qué muestra |
 |---|---|---|
-| Plantín en cada casilla de pasillo | 1686 | Palto con hojas anchas, cítrico con hojas redondas y frutos. Se ponen café al secarse. |
+| Plantín en cada casilla de pasillo | 1686, 1691 | Palto con hojas anchas, cítrico con hojas redondas y frutos. Se ponen café al secarse y quedan grises y caídos en 0 %. |
 | Rótulo sobre cada pasillo | 1690 | Hidratación en %. En rojo con "Seco" desde 30 % hacia abajo. |
 | Disco alrededor de un evento | 1689, 1690 | Hasta dónde llega su efecto. La ola de calor no tiene, porque solo afecta al silo. |
 | Barra sobre cada cámara | 1689 | Integridad, de verde a rojo. |
@@ -108,6 +108,8 @@ En cada fila, **T** es un test EditMode, en el archivo de tests de la UT. **M** 
 | 1688 · PA5 Pool | M: en *Hierarchy*, bajo `Partida` hay 30 `Evento` desde el inicio y no aumentan; la consola no avisa ampliación. |
 | 1689 · PA1–PA5 | T `PA1_`…`PA5_` · M: instala una cámara junto a la ruta; el panel baja la integridad hasta 0 y la cámara queda gris. |
 | 1690 · PA1–PA5 | T `PA1_`…`PA5_` · M: los pasillos junto a la ruta se ponen cafés y su rótulo baja la hidratación, sin pasar de 0. |
+| 1691 · PA1–PA3 | T `PA1_`…`PA3_` en `PlantasTests` · M: el rótulo dice "Hidratación 100 % · 0 marchitos" y baja al pasar un vector; con daño 60 en `Vector_de_deshidratacion` los plantines quedan grises y caídos. |
+| 1691 · PA4 Interfaz | M: toca un pasillo con marchitos; se leen completos la especie, la hidratación promedio y los marchitos. |
 
 ## Flujo en Worki para cada UT
 

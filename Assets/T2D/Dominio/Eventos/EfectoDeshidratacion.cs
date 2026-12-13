@@ -21,7 +21,7 @@ namespace T2D.Dominio
         /// <summary>Reach in cells.</summary>
         public int Alcance { get; }
 
-        /// <summary>Hydration removed from each row in reach, per cell entered.</summary>
+        /// <summary>Hydration removed from each seedling of the rows in reach, per cell entered.</summary>
         public int DanioHidratacion { get; }
 
         /// <inheritdoc />
@@ -30,7 +30,7 @@ namespace T2D.Dominio
             var alcanzados = DanioPorDeshidratacion.PasillosAlAlcance(casilla, Alcance, nivel.Pasillos.Pasillos);
             foreach (var pasillo in alcanzados)
             {
-                pasillo.Hidratacion.Deshidratar(DanioHidratacion);
+                pasillo.Deshidratar(DanioHidratacion);
             }
 
             return alcanzados.Count;

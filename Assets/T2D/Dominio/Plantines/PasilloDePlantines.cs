@@ -21,6 +21,8 @@ namespace T2D.Dominio
             Especie = especie;
             Casillas = casillas.ToArray();
             _casillas = new HashSet<Posicion>(casillas);
+            Plantines = casillas.Select(casilla => new Plantin(especie, casilla)).ToArray();
+            Hidratacion = new HidratacionPromedio(Plantines);
         }
 
         /// <summary>Species of the seedlings.</summary>
@@ -32,11 +34,26 @@ namespace T2D.Dominio
         /// <summary>Number of seedlings shown in the label.</summary>
         public int CantidadDePlantines => Casillas.Count;
 
-        /// <summary>UT 1690. Water level of the whole row.</summary>
-        public Hidratacion Hidratacion { get; } = new Hidratacion();
+        /// <summary>UT 1691. Seedlings of the row, one per cell and in the same order as <see cref="Casillas"/>.</summary>
+        public IReadOnlyList<Plantin> Plantines { get; }
+
+        /// <summary>UT 1690. Average water level of the row.</summary>
+        public HidratacionPromedio Hidratacion { get; }
+
+        /// <summary>UT 1691. Seedlings that have wilted.</summary>
+        public int CantidadDeMarchitos => Plantines.Count(plantin => plantin.EstaMarchito);
 
         /// <summary>True when the cell belongs to the row.</summary>
         public bool Contiene(Posicion posicion) => _casillas.Contains(posicion);
+
+        /// <summary>UT 1690. Lowers the water level of every seedling of the row.</summary>
+        public void Deshidratar(int cantidad)
+        {
+            foreach (var plantin in Plantines)
+            {
+                plantin.Hidratacion.Deshidratar(cantidad);
+            }
+        }
 
         /// <summary>Distance from the closest cell of the row to <paramref name="posicion"/>.</summary>
         public int DistanciaA(Posicion posicion) => Casillas.Min(casilla => casilla.DistanciaA(posicion));
