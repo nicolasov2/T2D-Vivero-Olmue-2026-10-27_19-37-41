@@ -19,6 +19,13 @@ namespace T2D.Tests
         }
 
         [Test]
+        public void UT1810_AlIniciar_NoHayCasillaNiEstacionElegida()
+        {
+            Assert.AreSame(SinSeleccion.Instancia, _selector.Estado);
+            Assert.IsFalse(_selector.PuedeConfirmar(_nivel.Construccion));
+        }
+
+        [Test]
         public void PA1_TocarUnaCasilla_LaSelecciona()
         {
             _selector.Seleccionar(NivelDePrueba.SueloLibre);
@@ -41,6 +48,21 @@ namespace T2D.Tests
         }
 
         [Test]
+        public void UT1810_CambiarEstacion_ConservaLaCasillaPrevisualizada()
+        {
+            _selector.Seleccionar(NivelDePrueba.SueloLibre);
+            _selector.ElegirEstacion(_camara);
+            var otraEstacion = new DefinicionEstacion("Sensor", new Costo(20, 10), 1, 1);
+
+            _selector.ElegirEstacion(otraEstacion);
+
+            var estado = _selector.Estado as Previsualizando;
+            Assert.IsNotNull(estado);
+            Assert.AreEqual(NivelDePrueba.SueloLibre, estado.Posicion);
+            Assert.AreSame(otraEstacion, estado.Definicion);
+        }
+
+        [Test]
         public void PA2_ElegirEstacionYLuegoTocarCasilla_TambienPrevisualiza()
         {
             _selector.ElegirEstacion(_camara);
@@ -60,6 +82,35 @@ namespace T2D.Tests
             Assert.AreSame(SinSeleccion.Instancia, _selector.Estado);
             Assert.AreEqual(0, _nivel.Construccion.Estaciones.Count);
             Assert.AreEqual(100, _nivel.Creditos.Agua);
+        }
+
+        [Test]
+        public void UT1810_PuedeConfirmar_SoloCuandoLaCasillaEsValida()
+        {
+            _selector.ElegirEstacion(_camara);
+            Assert.IsFalse(_selector.PuedeConfirmar(_nivel.Construccion));
+
+            _selector.Seleccionar(NivelDePrueba.SueloLibre);
+            Assert.IsTrue(_selector.PuedeConfirmar(_nivel.Construccion));
+
+            _selector.Seleccionar(new Posicion(3, 2));
+
+            Assert.IsFalse(_selector.PuedeConfirmar(_nivel.Construccion));
+        }
+
+        [Test]
+        public void UT1810_SiElSaldoCae_ConfirmarDejaDeSerPosible()
+        {
+            _selector.Seleccionar(NivelDePrueba.SueloLibre);
+            _selector.ElegirEstacion(_camara);
+            _nivel.Creditos.Pagar(new Costo(100, 100));
+
+            Assert.IsFalse(_selector.PuedeConfirmar(_nivel.Construccion));
+            var resultado = _selector.Confirmar(_nivel.Construccion);
+
+            Assert.AreEqual(ResultadoColocacion.CreditosInsuficientes, resultado.Error);
+            Assert.IsInstanceOf<Previsualizando>(_selector.Estado);
+            Assert.AreEqual(0, _nivel.Construccion.Estaciones.Count);
         }
 
         [Test]
@@ -97,6 +148,7 @@ namespace T2D.Tests
 
             Assert.AreEqual(ResultadoColocacion.EsRuta, resultado.Error);
             Assert.IsInstanceOf<Previsualizando>(_selector.Estado);
+            Assert.IsFalse(_selector.PuedeConfirmar(_nivel.Construccion));
         }
     }
 }
