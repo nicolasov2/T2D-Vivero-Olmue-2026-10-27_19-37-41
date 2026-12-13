@@ -4,7 +4,7 @@ using T2D.Dominio;
 
 namespace T2D.Tests
 {
-    /// <summary>UT 1689 Vientos fuertes. The camera stands at (3,1), next to the route on row 2.</summary>
+    /// <summary>UT 1689 Vientos fuertes and its continuation 1811. The camera stands at (3,1), next to the route on row 2.</summary>
     public class VientosFuertesTests
     {
         private Nivel _nivel;
@@ -75,6 +75,36 @@ namespace T2D.Tests
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => new Integridad(0));
             Assert.Throws<ArgumentOutOfRangeException>(() => new Integridad(3).RecibirDanio(-1));
+        }
+
+        [TestCase(3f, 5, 1, 1)]
+        [TestCase(3f, 0, 0, 0)]
+        public void UT1811_PA4_ConValoresValidos_NoHayError(float velocidad, int danioAlSilo, int alcance, int danio)
+        {
+            Assert.IsEmpty(DefinicionEvento.BuscarError("Viento fuerte", velocidad, danioAlSilo, alcance, danio));
+        }
+
+        [TestCase(-1f, 5, 1, 1, "La velocidad")]
+        [TestCase(0f, 5, 1, 1, "La velocidad")]
+        [TestCase(3f, -1, 1, 1, "El daño al silo")]
+        [TestCase(3f, 5, -1, 1, "El alcance")]
+        [TestCase(3f, 5, 1, -1, "El daño de")]
+        public void UT1811_PA4_ConUnValorInvalido_ElErrorDiceCualEs(float velocidad, int danioAlSilo, int alcance, int danio, string esperado)
+        {
+            var error = DefinicionEvento.BuscarError("Viento fuerte", velocidad, danioAlSilo, alcance, danio);
+
+            StringAssert.StartsWith(esperado, error);
+            StringAssert.Contains("Viento fuerte", error);
+        }
+
+        [Test]
+        public void UT1811_PA3_LaEstacionSigueOperativaHastaPerderTodaSuIntegridad()
+        {
+            _camara.Integridad.RecibirDanio(2);
+            Assert.IsTrue(_camara.EstaOperativa);
+
+            _camara.Integridad.RecibirDanio(1);
+            Assert.IsFalse(_camara.EstaOperativa);
         }
 
         private EventoEstres NuevoViento(float velocidad, EfectoViento efecto) =>

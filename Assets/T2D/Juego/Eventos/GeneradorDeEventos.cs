@@ -31,6 +31,21 @@ namespace T2D.Juego
 
         private bool PuedeAparecer => _pool != null && _partida.Nivel.Rutas.Count > 0 && !_partida.Nivel.Silo.EstaAgotado;
 
+        /// <summary>UT 1811. First configuration error among the events; empty when all of them are valid.</summary>
+        public string BuscarError()
+        {
+            foreach (var evento in eventos)
+            {
+                var error = evento.BuscarError();
+                if (error.Length > 0)
+                {
+                    return error;
+                }
+            }
+
+            return string.Empty;
+        }
+
         /// <inheritdoc />
         public void Inicializar(Partida partida)
         {
@@ -92,6 +107,15 @@ namespace T2D.Juego
 
             var definicion = eventos[_siguienteEvento];
             _siguienteEvento = (_siguienteEvento + 1) % eventos.Length;
+
+            // The assets can be edited during Play, after the check made by Partida.
+            var error = definicion.BuscarError();
+            if (error.Length > 0)
+            {
+                Debug.LogError($"[T2D] Evento omitido: {error}", definicion);
+                return;
+            }
+
             var ruta = rutas[_siguienteRuta];
             _siguienteRuta = (_siguienteRuta + 1) % rutas.Count;
             _pool.Get().Iniciar(new EventoEstres(definicion.ADefinicion(), ruta), definicion.Color, _pool.Release);
