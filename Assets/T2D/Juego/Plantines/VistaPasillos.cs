@@ -19,6 +19,7 @@ namespace T2D.Juego
         [SerializeField] private Color colorPlantinSeco = new Color(0.55f, 0.4f, 0.22f);
 
         private readonly List<(Hidratacion hidratacion, Action alCambiar)> _suscripciones = new List<(Hidratacion, Action)>();
+        private readonly Dictionary<Plantin, SpriteRenderer> _dibujos = new Dictionary<Plantin, SpriteRenderer>();
         private Partida _partida;
 
         /// <inheritdoc />
@@ -30,7 +31,8 @@ namespace T2D.Juego
                 foreach (var plantin in pasillo.Plantines)
                 {
                     var dibujo = CrearDibujo(plantin);
-                    Action alCambiar = () => Actualizar(plantin, dibujo);
+                    _dibujos.Add(plantin, dibujo);
+                    Action alCambiar = () => Actualizar(plantin);
                     plantin.Hidratacion.Cambio += alCambiar;
                     _suscripciones.Add((plantin.Hidratacion, alCambiar));
                 }
@@ -49,14 +51,30 @@ namespace T2D.Juego
             return dibujo;
         }
 
-        private void Actualizar(Plantin plantin, SpriteRenderer dibujo)
+        private void Actualizar(Plantin plantin)
         {
             var fraccion = plantin.Hidratacion.Fraccion;
             var celda = GetComponent<VistaMapa>().ACelda(plantin.Posicion);
             _partida.Tilemap.SetTileFlags(celda, TileFlags.None);
             _partida.Tilemap.SetColor(celda, Color.Lerp(colorSeco, ColorDeEspecie(plantin.Especie), fraccion));
 
-            // The wilted sprite is already grey: tinting the green one would only make it darker.
+            RestaurarColorNatural(plantin);
+        }
+
+        /// <summary>UT 1752. Applies the camera heatmap colour to a seedling sprite.</summary>
+        public void AplicarColorEstres(Plantin plantin, Color color)
+        {
+            var dibujo = _dibujos[plantin];
+            // Keep the wilted shape while allowing the stress map to tint it red.
+            dibujo.sprite = plantin.EstaMarchito ? SpritesProcedurales.PlantinMarchito() : SpritesProcedurales.Plantin(plantin.Especie);
+            dibujo.color = color;
+        }
+
+        /// <summary>Restores the hydration tint when a seedling is outside every camera's coverage.</summary>
+        public void RestaurarColorNatural(Plantin plantin)
+        {
+            var dibujo = _dibujos[plantin];
+            var fraccion = plantin.Hidratacion.Fraccion;
             dibujo.sprite = plantin.EstaMarchito ? SpritesProcedurales.PlantinMarchito() : SpritesProcedurales.Plantin(plantin.Especie);
             dibujo.color = plantin.EstaMarchito ? Color.white : Color.Lerp(colorPlantinSeco, Color.white, fraccion);
         }

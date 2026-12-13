@@ -20,6 +20,12 @@ namespace T2D.Dominio
         /// <summary>Water level of this seedling.</summary>
         public Hidratacion Hidratacion { get; } = new Hidratacion();
 
+        /// <summary>UT 1752. Water stress index, from 0 (fully watered) to 100 (wilted).</summary>
+        public int IndiceEstresHidrico => Hidratacion.Maxima - Hidratacion.Actual;
+
+        /// <summary>UT 1752. True at the same dry threshold used by the row labels.</summary>
+        public bool EsFocoCritico => Hidratacion.EstaSeca;
+
         /// <summary>True once the water level reaches 0.</summary>
         public bool EstaMarchito => Hidratacion.Actual == 0;
     }
