@@ -130,6 +130,7 @@ namespace T2D.Herramientas
             objeto.AddComponent<HudDePartida>();
             objeto.AddComponent<MensajeDeRechazo>();
             objeto.AddComponent<VistaPasillos>();
+            objeto.AddComponent<VistaCobertura>();
             objeto.AddComponent<RotuloDePasillo>();
             objeto.AddComponent<ControladorDeConstruccion>();
             objeto.AddComponent<PanelDeConstruccion>();

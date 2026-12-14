@@ -52,6 +52,11 @@ namespace T2D.Juego
                 y = DibujarFila(panel.x + Margen, y, anchoTexto, casilla.Etiqueta, ColorDe(paleta, casilla.Tipo, casilla.Especie));
             }
 
+            GUI.Label(new Rect(panel.x + Margen, y, ancho - (2f * Margen), AltoSubtitulo), "Monitoreo de cámaras", EstiloInterfaz.Texto);
+            y += AltoSubtitulo;
+            y = DibujarFilaEstres(panel.x + Margen, y, anchoTexto);
+            y = DibujarFila(panel.x + Margen, y, anchoTexto, "Foco crítico (!)", VistaCobertura.ColorEstresCritico);
+
             if (eventos.Count == 0)
             {
                 return panel;
@@ -75,6 +80,10 @@ namespace T2D.Juego
                 alto += AltoDeFila(casilla.Etiqueta, anchoTexto);
             }
 
+            alto += AltoSubtitulo;
+            alto += AltoDeFila("Estrés hídrico", anchoTexto);
+            alto += AltoDeFila("Foco crítico (!)", anchoTexto);
+
             if (eventos.Count > 0)
             {
                 alto += AltoSubtitulo;
@@ -93,6 +102,19 @@ namespace T2D.Juego
             var alto = AltoDeFila(etiqueta, anchoTexto);
             DibujarMuestra(new Rect(x, y + ((AltoFilaMinimo - LadoMuestra) / 2f), LadoMuestra, LadoMuestra), color);
             GUI.Label(new Rect(x + AnchoMuestra, y, anchoTexto, alto), etiqueta, EstiloInterfaz.TextoChico);
+            return y + alto;
+        }
+
+        private static float DibujarFilaEstres(float x, float y, float anchoTexto)
+        {
+            const float anchoSegmento = 6f;
+            var alto = AltoDeFila("Estrés hídrico", anchoTexto);
+            var yMuestra = y + ((AltoFilaMinimo - LadoMuestra) / 2f);
+            var medio = Color.Lerp(VistaCobertura.ColorEstresSaludable, VistaCobertura.ColorEstresCritico, 0.5f);
+            DibujarMuestra(new Rect(x, yMuestra, anchoSegmento, LadoMuestra), VistaCobertura.ColorEstresSaludable);
+            DibujarMuestra(new Rect(x + anchoSegmento, yMuestra, anchoSegmento, LadoMuestra), medio);
+            DibujarMuestra(new Rect(x + (2f * anchoSegmento), yMuestra, anchoSegmento, LadoMuestra), VistaCobertura.ColorEstresCritico);
+            GUI.Label(new Rect(x + AnchoMuestra, y, anchoTexto, alto), "Estrés hídrico", EstiloInterfaz.TextoChico);
             return y + alto;
         }
 
