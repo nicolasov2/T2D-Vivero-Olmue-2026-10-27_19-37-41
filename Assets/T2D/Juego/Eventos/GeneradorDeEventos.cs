@@ -9,6 +9,7 @@ namespace T2D.Juego
     /// <summary>
     /// UT 1688. Spawns stress events at a fixed interval, cycling through the configured kinds and the
     /// level routes (temporary until the waves UT, 1790). Events come from a pre-warmed object pool.
+    /// UT 1755. Stops after the level's number of events and tells the match when each one ends.
     /// </summary>
     [RequireComponent(typeof(Partida))]
     public sealed class GeneradorDeEventos : MonoBehaviour, IParteDePartida
@@ -29,7 +30,7 @@ namespace T2D.Juego
         /// <summary>Kinds of event in spawn order.</summary>
         public IReadOnlyList<EventoDefinicionSO> Eventos => eventos;
 
-        private bool PuedeAparecer => _pool != null && _partida.Nivel.Rutas.Count > 0 && !_partida.Nivel.Silo.EstaAgotado;
+        private bool PuedeAparecer => _pool != null && _partida.Nivel.Rutas.Count > 0 && _partida.Nivel.Estado.PuedeAparecer;
 
         /// <inheritdoc />
         public void Inicializar(Partida partida)
@@ -61,7 +62,7 @@ namespace T2D.Juego
             }
 
             var debidos = _temporizador.Avanzar(Time.deltaTime);
-            for (var i = 0; i < debidos; i++)
+            for (var i = 0; i < debidos && PuedeAparecer; i++)
             {
                 Aparecer();
             }
@@ -94,7 +95,15 @@ namespace T2D.Juego
             _siguienteEvento = (_siguienteEvento + 1) % eventos.Length;
             var ruta = rutas[_siguienteRuta];
             _siguienteRuta = (_siguienteRuta + 1) % rutas.Count;
-            _pool.Get().Iniciar(new EventoEstres(definicion.ADefinicion(), ruta), definicion.Color, _pool.Release);
+            _partida.Nivel.Estado.RegistrarAparicion();
+            _pool.Get().Iniciar(new EventoEstres(definicion.ADefinicion(), ruta), definicion.Color, AlTerminar);
+        }
+
+        // Events only end by reaching the silo for now; 1751 will add the neutralized ones.
+        private void AlTerminar(VistaEventoEstres vista)
+        {
+            _pool.Release(vista);
+            _partida.Nivel.Estado.RegistrarFin(fueNeutralizado: false);
         }
 
         private VistaEventoEstres Crear()

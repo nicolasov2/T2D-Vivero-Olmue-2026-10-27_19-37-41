@@ -80,9 +80,27 @@ namespace T2D.Juego
             Nivel = resultado.Valor;
             Camara = Camera.main;
             EncuadrarCamara();
+            AsegurarPartesDelSprint2();
             foreach (var parte in GetComponents<IParteDePartida>())
             {
                 parte.Inicializar(this);
+            }
+        }
+
+        // The scene committed in Sprint 1 does not have the Sprint 2 parts, so they are added here
+        // instead of asking everyone to rebuild the scene.
+        private void AsegurarPartesDelSprint2()
+        {
+            Asegurar<RotuloDeSilo>();
+            Asegurar<PantallaFinDePartida>();
+            Asegurar<AlertasSonoras>();
+        }
+
+        private void Asegurar<T>() where T : Component
+        {
+            if (!TryGetComponent<T>(out _))
+            {
+                gameObject.AddComponent<T>();
             }
         }
 

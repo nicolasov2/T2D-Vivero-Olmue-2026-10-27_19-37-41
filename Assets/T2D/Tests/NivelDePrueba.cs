@@ -7,7 +7,8 @@ namespace T2D.Tests
     /// <summary>
     /// Small 8x5 level shared by the tests:
     /// route along row 2 from (0,2) to the silo at (7,2); palto row at (2,0)-(3,0);
-    /// citrus row at (4,4)-(5,4); blocked cell (0,0); 100 water and 100 energy; silo with 50 water.
+    /// citrus row at (4,4)-(5,4); blocked cell (0,0); 100 water and 100 energy; silo with 50 water;
+    /// 12 events in the match.
     /// </summary>
     internal static class NivelDePrueba
     {
@@ -22,6 +23,7 @@ namespace T2D.Tests
             PosicionSilo = Silo,
             CapacidadSilo = 50,
             CreditosIniciales = new Costo(100, 100),
+            TotalDeEventos = 12,
             Rutas = new[] { Fila(2, 0, 7) },
             Pasillos = new[]
             {

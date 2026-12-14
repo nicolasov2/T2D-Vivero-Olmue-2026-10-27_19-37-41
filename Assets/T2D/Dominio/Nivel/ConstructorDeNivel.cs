@@ -37,7 +37,8 @@ namespace T2D.Dominio
             var cuadricula = new Cuadricula(datos.Ancho, datos.Alto, posicion =>
                 tipos.TryGetValue(posicion, out var tipo) ? tipo : TipoCasilla.SueloEdificable);
             var silo = new Silo(datos.PosicionSilo, datos.CapacidadSilo);
-            var nivel = new Nivel(datos.Nombre, cuadricula, rutas.Valor, pasillos.Valor, silo, new Creditos(datos.CreditosIniciales));
+            var estado = new EstadoDePartida(datos.TotalDeEventos, silo);
+            var nivel = new Nivel(datos.Nombre, cuadricula, rutas.Valor, pasillos.Valor, silo, new Creditos(datos.CreditosIniciales), estado);
             return Resultado<Nivel, string>.Exito(nivel);
         }
 
@@ -56,6 +57,11 @@ namespace T2D.Dominio
             if (datos.CapacidadSilo <= 0)
             {
                 return "La capacidad del silo debe ser mayor que 0.";
+            }
+
+            if (datos.TotalDeEventos <= 0)
+            {
+                return $"La cantidad de eventos del nivel debe ser mayor que 0 (está en {datos.TotalDeEventos}).";
             }
 
             if (datos.Rutas.Count == 0)
