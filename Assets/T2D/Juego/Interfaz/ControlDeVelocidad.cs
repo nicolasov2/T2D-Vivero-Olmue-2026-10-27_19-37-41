@@ -32,29 +32,33 @@ namespace T2D.Juego
         public static void Restablecer() => Time.timeScale = VelocidadNormal;
 
         /// <summary>Draws the panel inside <paramref name="panel"/> (virtual units).</summary>
-        public void Dibujar(Rect panel)
+        public void Dibujar(Rect panel, bool habilitado = true)
         {
             GUI.Box(panel, GUIContent.none, EstiloInterfaz.Caja);
             GUI.Label(new Rect(panel.x + Margen, panel.y + MargenSuperior, panel.width - (2f * Margen), AltoTitulo), "Velocidad", EstiloInterfaz.Titulo);
             var ancho = (panel.width - (2f * Margen) - ((Columnas - 1) * Separacion)) / Columnas;
             var primeraFila = panel.y + MargenSuperior + AltoTitulo + EspacioBajoTitulo;
+            var habilitadoAnterior = GUI.enabled;
+            GUI.enabled = habilitadoAnterior && habilitado;
             for (var i = 0; i < Velocidades.Length; i++)
             {
                 var columna = i % Columnas;
                 var fila = i / Columnas;
                 var boton = new Rect(panel.x + Margen + (columna * (ancho + Separacion)), primeraFila + (fila * (AltoBoton + Separacion)), ancho, AltoBoton);
-                DibujarBoton(boton, Velocidades[i], Etiquetas[i]);
+                DibujarBoton(boton, Velocidades[i], Etiquetas[i], habilitado);
             }
+
+            GUI.enabled = habilitadoAnterior;
         }
 
-        private static void DibujarBoton(Rect boton, float velocidad, string etiqueta)
+        private static void DibujarBoton(Rect boton, float velocidad, string etiqueta, bool habilitado)
         {
             var activa = Mathf.Approximately(Time.timeScale, velocidad);
             var fondoAnterior = GUI.backgroundColor;
             GUI.backgroundColor = activa ? ColorActivo : fondoAnterior;
             var elegida = GUI.Toggle(boton, activa, etiqueta, EstiloInterfaz.Boton);
             GUI.backgroundColor = fondoAnterior;
-            if (elegida && !activa)
+            if (habilitado && elegida && !activa)
             {
                 Time.timeScale = velocidad;
             }

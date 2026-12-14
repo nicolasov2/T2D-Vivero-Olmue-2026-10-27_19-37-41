@@ -46,7 +46,17 @@ namespace T2D.Juego
 
         private void Update()
         {
+            if (_partida == null || _partida.Nivel == null)
+            {
+                return;
+            }
+
             ActualizarGotas();
+            if (_partida.Nivel.Estado.Fase != FasePartida.EnCurso)
+            {
+                return;
+            }
+
             var rafagas = _microaspersor.Avanzar(
                 Time.deltaTime,
                 _partida.Nivel.Pasillos.Pasillos,

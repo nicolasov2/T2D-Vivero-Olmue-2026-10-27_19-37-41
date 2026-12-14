@@ -19,12 +19,13 @@ namespace T2D.Juego
         public void Mostrar(string texto)
         {
             _texto = texto;
-            _ocultarEn = Time.time + segundosVisible;
+            // Unscaled time lets notices expire cleanly even while the match is paused.
+            _ocultarEn = Time.unscaledTime + segundosVisible;
         }
 
         private void OnGUI()
         {
-            if (Time.time >= _ocultarEn)
+            if (Time.unscaledTime >= _ocultarEn)
             {
                 return;
             }

@@ -109,7 +109,8 @@ namespace T2D.Juego
         {
             var panel = new Rect(EstiloInterfaz.AnchoVirtual - MargenLateral - AnchoColumna, AltoBarra + SeparacionPaneles, AnchoColumna, ControlDeVelocidad.Alto);
             _zonas.Registrar(panel);
-            _velocidad.Dibujar(panel);
+            var enCurso = _partida.Nivel != null && _partida.Nivel.Estado.Fase == FasePartida.EnCurso;
+            _velocidad.Dibujar(panel, enCurso);
         }
 
         private static void DibujarSilo(Rect medidor, float fraccion, bool agotado)
