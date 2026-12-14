@@ -25,6 +25,9 @@ namespace T2D.Dominio
         /// <summary>Raised when the stored water changes.</summary>
         public event Action? Cambio;
 
+        /// <summary>Raised when damage drains water from the silo, passing the actual water lost.</summary>
+        public event Action<int>? DanioRecibido;
+
         /// <summary>UT 1750. Raised once, when the water reaches 0.</summary>
         public event Action? Agotado;
 
@@ -59,6 +62,7 @@ namespace T2D.Dominio
 
             Agua -= descontada;
             Cambio?.Invoke();
+            DanioRecibido?.Invoke(descontada);
             if (EstaAgotado)
             {
                 Agotado?.Invoke();

@@ -29,6 +29,9 @@ namespace T2D.Juego
         private bool _ampliacionAvisada;
         private readonly HashSet<VistaEventoEstres> _activos = new HashSet<VistaEventoEstres>();
 
+        /// <summary>Raised when a stress event finishes on a route, with its world position and whether it was neutralized.</summary>
+        public event Action<EventoEstres, Vector3, bool> EventoTerminado;
+
         /// <summary>Kinds of event in spawn order.</summary>
         public IReadOnlyList<EventoDefinicionSO> Eventos => eventos;
 
@@ -133,10 +136,16 @@ namespace T2D.Juego
 
         private void AlTerminar(VistaEventoEstres vista)
         {
-            var fueNeutralizado = vista.Evento != null && vista.Evento.Neutralizado;
+            var evento = vista.Evento;
+            var posicion = vista.transform.position;
+            var fueNeutralizado = evento != null && evento.Neutralizado;
             _activos.Remove(vista);
             _pool.Release(vista);
             _partida.Nivel.Estado.RegistrarFin(fueNeutralizado);
+            if (evento != null)
+            {
+                EventoTerminado?.Invoke(evento, posicion, fueNeutralizado);
+            }
         }
 
         private VistaEventoEstres Crear()

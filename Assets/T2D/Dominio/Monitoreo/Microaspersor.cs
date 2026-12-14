@@ -8,11 +8,16 @@ namespace T2D.Dominio
     /// <summary>One successful irrigation burst and the cells it affected.</summary>
     public sealed class RafagaDeRiego
     {
-        internal RafagaDeRiego(Estacion estacion, Posicion[] casillasAfectadas, int eventosImpactados)
+        internal RafagaDeRiego(
+            Estacion estacion,
+            Posicion[] casillasAfectadas,
+            int eventosImpactados,
+            Posicion[]? casillasDeEventos = null)
         {
             Estacion = estacion;
             CasillasAfectadas = casillasAfectadas;
             EventosImpactados = eventosImpactados;
+            CasillasDeEventos = casillasDeEventos ?? Array.Empty<Posicion>();
         }
 
         /// <summary>Station that launched this burst.</summary>
@@ -23,6 +28,9 @@ namespace T2D.Dominio
 
         /// <summary>Events whose intensity was reduced by this burst.</summary>
         public int EventosImpactados { get; }
+
+        /// <summary>Cells of stress events whose intensity was reduced by this burst.</summary>
+        public IReadOnlyList<Posicion> CasillasDeEventos { get; }
     }
 
     /// <summary>UT 1751. Runs independent, water-funded precision irrigation cycles for stations.</summary>
@@ -108,6 +116,7 @@ namespace T2D.Dominio
                     }
 
                     var eventosImpactados = 0;
+                    var casillasDeEventos = new HashSet<Posicion>();
                     foreach (var evento in eventosAlAlcance)
                     {
                         if (evento.RecibirRafaga(definicion.PotenciaRiego))
@@ -117,9 +126,10 @@ namespace T2D.Dominio
 
                         eventosImpactados++;
                         casillas.Add(evento.Posicion);
+                        casillasDeEventos.Add(evento.Posicion);
                     }
 
-                    rafagas.Add(new RafagaDeRiego(estacion, casillas.ToArray(), eventosImpactados));
+                    rafagas.Add(new RafagaDeRiego(estacion, casillas.ToArray(), eventosImpactados, casillasDeEventos.ToArray()));
                 }
             }
 

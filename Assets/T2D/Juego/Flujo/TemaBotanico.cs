@@ -33,6 +33,9 @@ namespace T2D.Juego
         private static readonly Color ColorTextoCuerpo = new Color(220f / 255f, 230f / 255f, 223f / 255f, 1f);
         private static readonly Color ColorEstrellaDorada = new Color(242f / 255f, 193f / 255f, 78f / 255f, 1f);
         private static readonly Color ColorEstrellaVacia = new Color(74f / 255f, 93f / 255f, 82f / 255f, 1f);
+        private static readonly Color ColorFondoBarraProgreso = new Color(11f / 255f, 20f / 255f, 15f / 255f, 1f);
+        private static readonly Color ColorProgresoResuelto = new Color(58f / 255f, 166f / 255f, 103f / 255f, 1f);
+        private static readonly Color ColorProgresoActivo = new Color(224f / 255f, 166f / 255f, 62f / 255f, 1f);
 
         private readonly List<Texture2D> _texturas = new List<Texture2D>();
         private readonly Texture2D _fondoAtenuado;
@@ -56,6 +59,9 @@ namespace T2D.Juego
             _separador = CrearTextura(ColorSeparador);
             AcentoVerde = CrearTextura(ColorAcentoVerde);
             AcentoTerracota = CrearTextura(ColorAcentoTerracota);
+            FondoBarraProgreso = CrearTextura(ColorFondoBarraProgreso);
+            RellenoProgresoResuelto = CrearTextura(ColorProgresoResuelto);
+            RellenoProgresoActivo = CrearTextura(ColorProgresoActivo);
 
             var botonPrimarioHover = CrearTextura(ColorAcentoVerdeHover);
             var botonPrimarioActivo = CrearTextura(ColorAcentoVerdeActivo);
@@ -73,6 +79,8 @@ namespace T2D.Juego
             TextoInstruccion = CrearTexto(14, FontStyle.Normal, TextAnchor.UpperLeft, ColorTextoCuerpo, ajustarLinea: true);
             EstrellaDorada = CrearTexto(38, FontStyle.Bold, TextAnchor.MiddleCenter, ColorEstrellaDorada);
             EstrellaVacia = CrearTexto(38, FontStyle.Bold, TextAnchor.MiddleCenter, ColorEstrellaVacia);
+            EtiquetaBarra = CrearTexto(13, FontStyle.Bold, TextAnchor.MiddleLeft, ColorTextoPrimario);
+            ValorBarra = CrearTexto(12, FontStyle.Bold, TextAnchor.MiddleRight, ColorTextoSecundario);
 
             BotonPrimario = CrearBoton(AcentoVerde, botonPrimarioHover, botonPrimarioActivo, ColorTextoPrimario, 17);
             BotonSecundario = CrearBoton(botonSecundario, botonSecundarioHover, botonSecundarioActivo, ColorTextoPrimario, 16);
@@ -81,6 +89,12 @@ namespace T2D.Juego
         public Texture2D AcentoVerde { get; }
 
         public Texture2D AcentoTerracota { get; }
+
+        public Texture2D FondoBarraProgreso { get; }
+
+        public Texture2D RellenoProgresoResuelto { get; }
+
+        public Texture2D RellenoProgresoActivo { get; }
 
         public GUIStyle TituloGrande { get; }
 
@@ -101,6 +115,10 @@ namespace T2D.Juego
         public GUIStyle EstrellaDorada { get; }
 
         public GUIStyle EstrellaVacia { get; }
+
+        public GUIStyle EtiquetaBarra { get; }
+
+        public GUIStyle ValorBarra { get; }
 
         public GUIStyle BotonPrimario { get; }
 

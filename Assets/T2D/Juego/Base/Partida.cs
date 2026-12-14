@@ -117,6 +117,10 @@ namespace T2D.Juego
         private void AsegurarMejoras()
         {
             Asegurar<ControladorDeFlujo>();
+            Asegurar<AvisosFlotantesDeMundo>();
+            Asegurar<EfectoCamara>();
+            Asegurar<EfectosDeRiegoYEventos>();
+            Asegurar<BarraDeProgresoEventos>();
         }
 
         private string BuscarReferenciaFaltante()
