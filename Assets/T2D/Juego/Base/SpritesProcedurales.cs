@@ -29,6 +29,7 @@ namespace T2D.Juego
         private static readonly Dictionary<Especie, Sprite> Plantines = new Dictionary<Especie, Sprite>();
         private static Sprite _flecha;
         private static Sprite _plantinMarchito;
+        private static Sprite _gota;
 
         /// <summary>Seedling in its nursery bag: wide dark leaves for avocado, round leaves and fruit for citrus.</summary>
         public static Sprite Plantin(Especie especie)
@@ -63,6 +64,17 @@ namespace T2D.Juego
             }
 
             return _flecha;
+        }
+
+        /// <summary>UT 1751. Small blue-tinted teardrop used by the pooled irrigation effects.</summary>
+        public static Sprite Gota()
+        {
+            if (_gota == null)
+            {
+                _gota = Crear("Gota_de_riego", PixelDeGota);
+            }
+
+            return _gota;
         }
 
         private static Sprite Crear(string nombre, Func<float, float, Color> pixel)
@@ -126,6 +138,15 @@ namespace T2D.Juego
             var mitad = Mathf.Abs(v - 0.5f);
             var limite = 0.25f * (0.78f - u) / 0.48f;
             var dentro = u >= 0.3f && u <= 0.78f && mitad <= limite;
+            return dentro ? Color.white : Transparente;
+        }
+
+        private static Color PixelDeGota(float u, float v)
+        {
+            var dx = Mathf.Abs(u - 0.5f);
+            var dentro = v >= 0.46f
+                ? dx <= (0.82f - v) * 0.72f
+                : ((dx / 0.36f) * (dx / 0.36f)) + (((v - 0.36f) / 0.36f) * ((v - 0.36f) / 0.36f)) <= 1f;
             return dentro ? Color.white : Transparente;
         }
 

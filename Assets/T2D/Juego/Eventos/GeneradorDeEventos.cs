@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using T2D.Dominio;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -26,9 +27,14 @@ namespace T2D.Juego
         private int _siguienteRuta;
         private bool _precalentado;
         private bool _ampliacionAvisada;
+        private readonly HashSet<VistaEventoEstres> _activos = new HashSet<VistaEventoEstres>();
 
         /// <summary>Kinds of event in spawn order.</summary>
         public IReadOnlyList<EventoDefinicionSO> Eventos => eventos;
+
+        /// <summary>UT 1751. Domain events currently moving on routes.</summary>
+        public IReadOnlyList<EventoEstres> EventosActivos =>
+            _activos.Select(vista => vista.Evento).Where(evento => evento != null).ToArray();
 
         private bool PuedeAparecer => _pool != null && _partida.Nivel.Rutas.Count > 0 && _partida.Nivel.Estado.PuedeAparecer;
 
@@ -120,14 +126,17 @@ namespace T2D.Juego
             var ruta = rutas[_siguienteRuta];
             _siguienteRuta = (_siguienteRuta + 1) % rutas.Count;
             _partida.Nivel.Estado.RegistrarAparicion();
-            _pool.Get().Iniciar(new EventoEstres(definicion.ADefinicion(), ruta), definicion.Color, AlTerminar);
+            var vista = _pool.Get();
+            _activos.Add(vista);
+            vista.Iniciar(new EventoEstres(definicion.ADefinicion(), ruta), definicion.Color, AlTerminar);
         }
 
-        // Events only end by reaching the silo for now; 1751 will add the neutralized ones.
         private void AlTerminar(VistaEventoEstres vista)
         {
+            var fueNeutralizado = vista.Evento != null && vista.Evento.Neutralizado;
+            _activos.Remove(vista);
             _pool.Release(vista);
-            _partida.Nivel.Estado.RegistrarFin(fueNeutralizado: false);
+            _partida.Nivel.Estado.RegistrarFin(fueNeutralizado);
         }
 
         private VistaEventoEstres Crear()

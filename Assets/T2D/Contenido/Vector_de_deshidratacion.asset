@@ -15,6 +15,7 @@ MonoBehaviour:
   nombre: "Vector de deshidrataci\xF3n"
   velocidad: 1.5
   danioAlSilo: 5
+  intensidad: 3
   color: {r: 0.7882353, g: 0.63529414, b: 0.15294118, a: 1}
   alcance: 1
   danioHidratacion: 10

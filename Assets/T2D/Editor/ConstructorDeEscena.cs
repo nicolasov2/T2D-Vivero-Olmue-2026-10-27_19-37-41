@@ -140,6 +140,7 @@ namespace T2D.Herramientas
             objeto.AddComponent<VistaRadioCobertura>();
             objeto.AddComponent<PanelDeEstacion>();
             objeto.AddComponent<GeneradorDeEventos>();
+            objeto.AddComponent<VistaMicroaspersor>();
             objeto.AddComponent<DibujoDeRuta>();
             PropiedadesSerializadas.Editar(partida, serializado =>
             {
