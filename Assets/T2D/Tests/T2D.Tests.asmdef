@@ -3,6 +3,7 @@
     "rootNamespace": "T2D.Tests",
     "references": [
         "T2D.Dominio",
+        "T2D.Juego",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

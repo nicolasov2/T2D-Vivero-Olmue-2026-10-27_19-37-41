@@ -6,8 +6,9 @@ using UnityEngine;
 namespace T2D.Juego
 {
     /// <summary>
-    /// Sprites drawn in code when the match starts: a seedling per species (1686), a wilted one (1691) and the route
-    /// arrow (1680). No image assets are added to the repository. Each sprite is drawn once.
+    /// Seedling per species (1686), wilted seedling (1691), route arrow (1680) and irrigation drop (1751).
+    /// Fase 6: the illustrated sprites of <see cref="BibliotecaDeArte"/> are used when present; otherwise each
+    /// sprite is drawn in code once, when the match first asks for it.
     /// </summary>
     public static class SpritesProcedurales
     {
@@ -39,7 +40,10 @@ namespace T2D.Juego
                 return guardado;
             }
 
-            var sprite = Crear($"Plantin_{especie}", especie == Especie.Palto ? (Func<float, float, Color>)PixelDePalto : PixelDeCitrico);
+            var ilustrado = BibliotecaDeArte.ObtenerSprite(especie == Especie.Palto ? BibliotecaDeArte.PlantinPalto : BibliotecaDeArte.PlantinCitrico);
+            var sprite = ilustrado != null
+                ? ilustrado
+                : Crear($"Plantin_{especie}", especie == Especie.Palto ? (Func<float, float, Color>)PixelDePalto : PixelDeCitrico);
             Plantines[especie] = sprite;
             return sprite;
         }
@@ -49,7 +53,7 @@ namespace T2D.Juego
         {
             if (_plantinMarchito == null)
             {
-                _plantinMarchito = Crear("Plantin_marchito", PixelDeMarchito);
+                _plantinMarchito = IlustradoOCreado(BibliotecaDeArte.PlantinMarchito, "Plantin_marchito", PixelDeMarchito);
             }
 
             return _plantinMarchito;
@@ -60,7 +64,7 @@ namespace T2D.Juego
         {
             if (_flecha == null)
             {
-                _flecha = Crear("Flecha", PixelDeFlecha);
+                _flecha = IlustradoOCreado(BibliotecaDeArte.FlechaRuta, "Flecha", PixelDeFlecha);
             }
 
             return _flecha;
@@ -71,10 +75,16 @@ namespace T2D.Juego
         {
             if (_gota == null)
             {
-                _gota = Crear("Gota_de_riego", PixelDeGota);
+                _gota = IlustradoOCreado(BibliotecaDeArte.GotaRiego, "Gota_de_riego", PixelDeGota);
             }
 
             return _gota;
+        }
+
+        private static Sprite IlustradoOCreado(string arte, string nombre, Func<float, float, Color> pixel)
+        {
+            var ilustrado = BibliotecaDeArte.ObtenerSprite(arte);
+            return ilustrado != null ? ilustrado : Crear(nombre, pixel);
         }
 
         private static Sprite Crear(string nombre, Func<float, float, Color> pixel)

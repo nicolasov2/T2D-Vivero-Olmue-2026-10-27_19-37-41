@@ -134,7 +134,7 @@ namespace T2D.Juego
             _partida.Nivel.Estado.RegistrarAparicion();
             var vista = _pool.Get();
             _activos.Add(vista);
-            vista.Iniciar(new EventoEstres(definicion.ADefinicion(), ruta), definicion.Color, AlTerminar);
+            vista.Iniciar(new EventoEstres(definicion.ADefinicion(), ruta), definicion.Color, definicion.SpriteVisual, AlTerminar);
         }
 
         private void AlTerminar(VistaEventoEstres vista)

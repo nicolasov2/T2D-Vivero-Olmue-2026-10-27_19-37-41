@@ -57,6 +57,10 @@ Los paneles laterales caben junto al mapa con la vista Game en 16:9 o más ancha
 | Barra sobre cada cámara | 1689 | Integridad, de verde a rojo. |
 | Marco rojo y flechas | 1680 | Entrada de cada ruta y dirección hacia el silo. |
 | Texto que sube y se desvanece | 1687, 1766 | Créditos cobrados al instalar y recuperados al desmantelar. |
+| Cabezal de cada cámara | 1687, 1751 | Barre suave mientras opera, se detiene fuera de servicio y da un golpe al lanzar una ráfaga. |
+| Ilustración de cada evento | 1688, 1689, 1690 | Sol que late (ola de calor), ciclón que gira (viento) y disco agrietado que flota (deshidratación), cada uno con su estela. |
+| Costra clara sobre el sustrato | 1690 | Aparece sobre la tierra del pasillo a medida que se seca. |
+| Brillo sobre el silo | 1750 | Cian mientras tiene agua; late en rojo con borde bajo 30 %. |
 
 ## Estructura
 
@@ -67,6 +71,7 @@ Assets/T2D/
   Editor/    menú T2D → Crear escena de prueba
   Tests/     tests EditMode, un archivo por UT
   Contenido/ nivel, estación y eventos (se crean una vez; edítalos aquí)
+  Arte/      sprites ilustrados del vivero en Resources/T2DArte (PNG con LFS)
   Generado/  sprites, tiles y prefabs (el menú los regenera)
   Escenas/   Nivel_Olmue.unity
 ```
@@ -76,6 +81,8 @@ Todo lo configurable se edita en `Contenido/`, sin tocar código:
 - `Nivel_Olmue`: rutas, pasillos, casillas bloqueadas, silo y créditos.
 - `Camara_SBC`: costo, radio e integridad.
 - `Ola_de_calor`, `Viento_fuerte` y `Vector_de_deshidratacion`: velocidad, daño y alcance.
+
+El arte es opcional y se aplica al jugar, sin tocar `Generado/` ni la escena: `Camara_SBC` acepta `spriteBase` y `spriteCabeza`, y cada evento acepta `spriteVisual`. Vacíos usan el PNG de `Arte/Resources/T2DArte` con el mismo nombre y, si ese PNG falta, el dibujo de respaldo de siempre.
 
 ## Reparto del Sprint 1
 

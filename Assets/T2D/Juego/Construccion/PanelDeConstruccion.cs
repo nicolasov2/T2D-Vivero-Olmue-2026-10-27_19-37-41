@@ -37,6 +37,20 @@ namespace T2D.Juego
             _zonas = GetComponent<ZonasDeInterfaz>();
         }
 
+        /// <summary>Fase 6. Station asset whose domain definition is <paramref name="definicion"/>, or null.</summary>
+        public EstacionDefinicionSO BuscarDefinicion(DefinicionEstacion definicion)
+        {
+            foreach (var estacion in estaciones)
+            {
+                if (estacion != null && estacion.Definicion == definicion)
+                {
+                    return estacion;
+                }
+            }
+
+            return null;
+        }
+
         private void OnGUI()
         {
             if (_partida == null || _partida.Nivel == null)
