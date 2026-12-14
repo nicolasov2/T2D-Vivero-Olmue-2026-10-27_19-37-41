@@ -41,5 +41,11 @@ namespace T2D.Juego
 
         /// <summary>Stress events walking the routes.</summary>
         public const int Evento = 20;
+
+        /// <summary>Animated irrigation droplets flying from stations to targets.</summary>
+        public const int EfectoRiego = 22;
+
+        /// <summary>Splash rings and neutralization burst sprites.</summary>
+        public const int EfectoImpacto = 23;
     }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using T2D.Dominio;
 using UnityEngine;
@@ -24,6 +25,9 @@ namespace T2D.Juego
         private VistaMapa _mapa;
         private GeneradorDeEventos _generador;
         private ObjectPool<SpriteRenderer> _poolGotas;
+
+        /// <summary>Raised for each precision irrigation burst launched by an operating station.</summary>
+        public event Action<RafagaDeRiego> RafagaLanzada;
 
         /// <summary>Events neutralized by automatic irrigation in this match.</summary>
         public int EventosNeutralizados => _microaspersor.EventosNeutralizados;
@@ -69,6 +73,8 @@ namespace T2D.Juego
                 {
                     MostrarGota(casilla);
                 }
+
+                RafagaLanzada?.Invoke(rafaga);
             }
         }
 
