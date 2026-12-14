@@ -2,13 +2,14 @@ using UnityEngine;
 
 namespace T2D.Juego
 {
-    /// <summary>UT 1678. Short notice at the bottom of the screen (rejections and confirmations).</summary>
+    /// <summary>UT 1678. Styled dark-crimson bordered toast pill above the build bar for rejections and notices.</summary>
     [RequireComponent(typeof(ZonasDeInterfaz))]
     public sealed class MensajeDeRechazo : MonoBehaviour
     {
-        private const float Ancho = 420f;
-        private const float Alto = 40f;
-        private const float DistanciaAlBorde = 190f;
+        private const float AnchoMaximo = 460f;
+        private const float AnchoMinimo = 260f;
+        private const float Alto = 36f;
+        private const float MargenSobreBarra = 14f;
 
         [SerializeField, Min(0.5f)] private float segundosVisible = 2.5f;
 
@@ -25,15 +26,21 @@ namespace T2D.Juego
 
         private void OnGUI()
         {
-            if (Time.unscaledTime >= _ocultarEn)
+            if (Time.unscaledTime >= _ocultarEn || string.IsNullOrEmpty(_texto))
             {
                 return;
             }
 
             EstiloInterfaz.AplicarEscala();
-            var rect = new Rect((EstiloInterfaz.AnchoVirtual - Ancho) / 2f, EstiloInterfaz.AltoReferencia - DistanciaAlBorde, Ancho, Alto);
+            var contenido = new GUIContent(_texto);
+            var estilo = EstiloInterfaz.ToastRechazo;
+            var anchoDeseado = estilo.CalcSize(contenido).x + 28f;
+            var ancho = Mathf.Clamp(anchoDeseado, AnchoMinimo, Mathf.Min(AnchoMaximo, EstiloInterfaz.AnchoVirtual - 32f));
+            var y = EstiloInterfaz.AltoReferencia - EstiloInterfaz.AltoPanelConstruccion - MargenSobreBarra - Alto;
+            var rect = new Rect((EstiloInterfaz.AnchoVirtual - ancho) * 0.5f, y, ancho, Alto);
+
             GetComponent<ZonasDeInterfaz>().Registrar(rect);
-            GUI.Box(rect, _texto, EstiloInterfaz.Boton);
+            GUI.Box(rect, contenido, estilo);
         }
     }
 }
