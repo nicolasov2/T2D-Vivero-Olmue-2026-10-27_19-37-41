@@ -6,28 +6,32 @@ using UnityEngine.Tilemaps;
 namespace T2D.Juego
 {
     /// <summary>
-    /// Demo aid. Explains what each colour on the map means: the kinds of cell, painted with the
-    /// palette tiles, and the kinds of stress event, with the colour of their asset.
+    /// Compact collapsible legend drawer (collapsed by default) showing 2-column color swatches for
+    /// map cells, stress monitoring states, and stress events with descriptive hover tooltips.
     /// </summary>
     public sealed class LeyendaDeColores
     {
-        private const float Margen = 10f;
-        private const float MargenSuperior = 6f;
-        private const float AltoTitulo = 26f;
-        private const float AltoSubtitulo = 24f;
-        private const float AltoFilaMinimo = 20f;
-        private const float LadoMuestra = 14f;
-        private const float AnchoMuestra = 22f;
+        private const float AltoEncabezado = 30f;
+        private const float SeparacionCuerpo = 4f;
+        private const float Margen = 8f;
+        private const float SeparacionColumnas = 6f;
+        private const float AltoSeccion = 17f;
+        private const float AltoItem = 20f;
+        private const float LadoMuestra = 10f;
 
-        private static readonly (string Etiqueta, TipoCasilla Tipo, Especie Especie)[] Casillas =
+        private static readonly (string Corto, string Titulo, string Descripcion, TipoCasilla Tipo, Especie Especie)[] Casillas =
         {
-            ("Suelo edificable", TipoCasilla.SueloEdificable, Especie.Palto),
-            ("Ruta de los eventos", TipoCasilla.Ruta, Especie.Palto),
-            ("Pasillo de paltos", TipoCasilla.Plantines, Especie.Palto),
-            ("Pasillo de cítricos", TipoCasilla.Plantines, Especie.Citrico),
-            ("Casilla bloqueada", TipoCasilla.Bloqueada, Especie.Palto),
-            ("Silo de agua", TipoCasilla.Silo, Especie.Palto),
+            ("Edificable", "Suelo edificable", "Casilla libre donde puedes instalar cámaras SBC de monitoreo y riego.", TipoCasilla.SueloEdificable, Especie.Palto),
+            ("Ruta", "Ruta de los eventos", "Trayectoria que siguen los eventos de estrés hasta alcanzar el silo de agua.", TipoCasilla.Ruta, Especie.Palto),
+            ("Paltos", "Pasillo de paltos", "Plantines de palto. Vigila su hidratación para evitar marchitamiento.", TipoCasilla.Plantines, Especie.Palto),
+            ("Cítricos", "Pasillo de cítricos", "Plantines de cítricos. Mantén cámaras cercanas para regarlos ante focos críticos.", TipoCasilla.Plantines, Especie.Citrico),
+            ("Bloqueada", "Casilla bloqueada", "Terreno ocupado o no edificable del vivero.", TipoCasilla.Bloqueada, Especie.Palto),
+            ("Silo", "Silo de agua", "Reserva central del vivero. Si su agua llega a 0 pierdes la partida.", TipoCasilla.Silo, Especie.Palto),
         };
+
+        private bool _expandida;
+        private GUIStyle _estiloItem;
+        private GUIStyle _estiloSeccion;
 
         /// <summary>Draws a solid colour swatch.</summary>
         public static void DibujarMuestra(Rect muestra, Color color)
@@ -38,88 +42,174 @@ namespace T2D.Juego
             GUI.color = colorAnterior;
         }
 
-        /// <summary>Draws the legend with its top-left corner at <paramref name="origen"/> and returns its rectangle.</summary>
+        /// <summary>Draws the collapsible legend drawer at <paramref name="origen"/> and returns its occupied rectangle.</summary>
         public Rect Dibujar(Vector2 origen, float ancho, PaletaDeTiles paleta, IReadOnlyList<EventoDefinicionSO> eventos)
         {
-            var anchoTexto = ancho - (2f * Margen) - AnchoMuestra;
-            var panel = new Rect(origen.x, origen.y, ancho, Medir(anchoTexto, eventos));
-            GUI.Box(panel, GUIContent.none, EstiloInterfaz.Caja);
-            GUI.Label(new Rect(panel.x + Margen, panel.y + MargenSuperior, ancho - (2f * Margen), AltoTitulo), "Leyenda", EstiloInterfaz.Titulo);
+            AsegurarEstilos();
 
-            var y = panel.y + MargenSuperior + AltoTitulo;
-            foreach (var casilla in Casillas)
+            var encabezado = new Rect(origen.x, origen.y, ancho, AltoEncabezado);
+            var textoBoton = _expandida ? "Leyenda ▴" : "Leyenda ▾";
+            var estiloBoton = _expandida ? EstiloInterfaz.BotonCompactoActivo : EstiloInterfaz.BotonCompacto;
+
+            if (GUI.Button(encabezado, textoBoton, estiloBoton))
             {
-                y = DibujarFila(panel.x + Margen, y, anchoTexto, casilla.Etiqueta, ColorDe(paleta, casilla.Tipo, casilla.Especie));
+                _expandida = !_expandida;
+                GestorDeAudio.InstanciaActual?.ReproducirSfx(TipoSfx.ClicUi);
             }
 
-            GUI.Label(new Rect(panel.x + Margen, y, ancho - (2f * Margen), AltoSubtitulo), "Monitoreo de cámaras", EstiloInterfaz.Texto);
-            y += AltoSubtitulo;
-            y = DibujarFilaEstres(panel.x + Margen, y, anchoTexto);
-            y = DibujarFila(panel.x + Margen, y, anchoTexto, "Foco crítico (!)", VistaCobertura.ColorEstresCritico);
-
-            if (eventos.Count == 0)
+            if (!_expandida)
             {
-                return panel;
+                TooltipInterfaz.Mostrar(
+                    encabezado,
+                    "Leyenda del mapa",
+                    "Haz clic para desplegar los colores de casillas, estados de estrés hídrico y eventos.");
+                return encabezado;
             }
 
-            GUI.Label(new Rect(panel.x + Margen, y, ancho - (2f * Margen), AltoSubtitulo), "Eventos de estrés", EstiloInterfaz.Texto);
-            y += AltoSubtitulo;
-            foreach (var evento in eventos)
+            var filasCasillas = (Casillas.Length + 1) / 2;
+            var filasEventos = (eventos.Count + 1) / 2;
+            var altoCuerpo = (2f * Margen)
+                + AltoSeccion + (filasCasillas * AltoItem)
+                + 5f + AltoSeccion + AltoItem
+                + (eventos.Count > 0 ? 5f + AltoSeccion + (filasEventos * AltoItem) : 0f);
+
+            var cuerpo = new Rect(origen.x, encabezado.yMax + SeparacionCuerpo, ancho, altoCuerpo);
+            GUI.Box(cuerpo, GUIContent.none, EstiloInterfaz.Caja);
+
+            var anchoColumna = (ancho - (2f * Margen) - SeparacionColumnas) * 0.5f;
+            var xIzq = cuerpo.x + Margen;
+            var xDer = xIzq + anchoColumna + SeparacionColumnas;
+            var y = cuerpo.y + Margen;
+
+            GUI.Label(new Rect(xIzq, y, ancho - (2f * Margen), AltoSeccion), "TERRENO", _estiloSeccion);
+            y += AltoSeccion;
+
+            for (var i = 0; i < Casillas.Length; i++)
             {
-                y = DibujarFila(panel.x + Margen, y, anchoTexto, evento.Nombre, evento.Color);
+                var casilla = Casillas[i];
+                var col = i % 2;
+                var fila = i / 2;
+                var rect = new Rect(col == 0 ? xIzq : xDer, y + (fila * AltoItem), anchoColumna, AltoItem);
+                var color = ColorDe(paleta, casilla.Tipo, casilla.Especie);
+                DibujarItemMuestra(rect, casilla.Corto, color, casilla.Titulo, casilla.Descripcion);
             }
 
-            return panel;
-        }
+            y += (filasCasillas * AltoItem) + 5f;
+            GUI.Label(new Rect(xIzq, y, ancho - (2f * Margen), AltoSeccion), "MONITOREO", _estiloSeccion);
+            y += AltoSeccion;
 
-        private static float Medir(float anchoTexto, IReadOnlyList<EventoDefinicionSO> eventos)
-        {
-            var alto = MargenSuperior + AltoTitulo + Margen;
-            foreach (var casilla in Casillas)
-            {
-                alto += AltoDeFila(casilla.Etiqueta, anchoTexto);
-            }
-
-            alto += AltoSubtitulo;
-            alto += AltoDeFila("Estrés hídrico", anchoTexto);
-            alto += AltoDeFila("Foco crítico (!)", anchoTexto);
+            DibujarItemEstres(new Rect(xIzq, y, anchoColumna, AltoItem));
+            DibujarItemMuestra(
+                new Rect(xDer, y, anchoColumna, AltoItem),
+                "Crítico (!)",
+                VistaCobertura.ColorEstresCritico,
+                "Foco crítico (!)",
+                "Pasillo con hidratación crítica bajo cobertura de cámara; recibe ráfagas prioritarias de riego.");
+            y += AltoItem;
 
             if (eventos.Count > 0)
             {
-                alto += AltoSubtitulo;
+                y += 5f;
+                GUI.Label(new Rect(xIzq, y, ancho - (2f * Margen), AltoSeccion), "EVENTOS", _estiloSeccion);
+                y += AltoSeccion;
+
+                for (var i = 0; i < eventos.Count; i++)
+                {
+                    var evento = eventos[i];
+                    var col = i % 2;
+                    var fila = i / 2;
+                    var rect = new Rect(col == 0 ? xIzq : xDer, y + (fila * AltoItem), anchoColumna, AltoItem);
+                    DibujarItemEvento(rect, evento);
+                }
             }
 
-            foreach (var evento in eventos)
-            {
-                alto += AltoDeFila(evento.Nombre, anchoTexto);
-            }
-
-            return alto;
+            return new Rect(origen.x, origen.y, ancho, cuerpo.yMax - origen.y);
         }
 
-        private static float DibujarFila(float x, float y, float anchoTexto, string etiqueta, Color color)
+        private void DibujarItemMuestra(Rect rect, string etiqueta, Color color, string tituloTooltip, string descTooltip)
         {
-            var alto = AltoDeFila(etiqueta, anchoTexto);
-            DibujarMuestra(new Rect(x, y + ((AltoFilaMinimo - LadoMuestra) / 2f), LadoMuestra, LadoMuestra), color);
-            GUI.Label(new Rect(x + AnchoMuestra, y, anchoTexto, alto), etiqueta, EstiloInterfaz.TextoChico);
-            return y + alto;
+            var muestra = new Rect(rect.x, rect.y + ((rect.height - LadoMuestra) * 0.5f), LadoMuestra, LadoMuestra);
+            EstiloInterfaz.DibujarRectSolido(new Rect(muestra.x - 1f, muestra.y - 1f, muestra.width + 2f, muestra.height + 2f), EstiloInterfaz.ColorBorde);
+            DibujarMuestra(muestra, color);
+
+            var textoRect = new Rect(muestra.xMax + 5f, rect.y, Mathf.Max(10f, rect.xMax - muestra.xMax - 5f), rect.height);
+            GUI.Label(textoRect, etiqueta, _estiloItem);
+            TooltipInterfaz.Mostrar(rect, tituloTooltip, descTooltip);
         }
 
-        private static float DibujarFilaEstres(float x, float y, float anchoTexto)
+        private void DibujarItemEstres(Rect rect)
         {
-            const float anchoSegmento = 6f;
-            var alto = AltoDeFila("Estrés hídrico", anchoTexto);
-            var yMuestra = y + ((AltoFilaMinimo - LadoMuestra) / 2f);
+            const float anchoSeg = 4f;
+            var yMuestra = rect.y + ((rect.height - LadoMuestra) * 0.5f);
             var medio = Color.Lerp(VistaCobertura.ColorEstresSaludable, VistaCobertura.ColorEstresCritico, 0.5f);
-            DibujarMuestra(new Rect(x, yMuestra, anchoSegmento, LadoMuestra), VistaCobertura.ColorEstresSaludable);
-            DibujarMuestra(new Rect(x + anchoSegmento, yMuestra, anchoSegmento, LadoMuestra), medio);
-            DibujarMuestra(new Rect(x + (2f * anchoSegmento), yMuestra, anchoSegmento, LadoMuestra), VistaCobertura.ColorEstresCritico);
-            GUI.Label(new Rect(x + AnchoMuestra, y, anchoTexto, alto), "Estrés hídrico", EstiloInterfaz.TextoChico);
-            return y + alto;
+            EstiloInterfaz.DibujarRectSolido(new Rect(rect.x - 1f, yMuestra - 1f, (3f * anchoSeg) + 2f, LadoMuestra + 2f), EstiloInterfaz.ColorBorde);
+            DibujarMuestra(new Rect(rect.x, yMuestra, anchoSeg, LadoMuestra), VistaCobertura.ColorEstresSaludable);
+            DibujarMuestra(new Rect(rect.x + anchoSeg, yMuestra, anchoSeg, LadoMuestra), medio);
+            DibujarMuestra(new Rect(rect.x + (2f * anchoSeg), yMuestra, anchoSeg, LadoMuestra), VistaCobertura.ColorEstresCritico);
+
+            var xTexto = rect.x + (3f * anchoSeg) + 5f;
+            GUI.Label(new Rect(xTexto, rect.y, Mathf.Max(10f, rect.xMax - xTexto), rect.height), "Estrés", _estiloItem);
+            TooltipInterfaz.Mostrar(
+                rect,
+                "Estrés hídrico",
+                "Escala visual de hidratación sobre pasillos monitoreados por cámaras (verde saludable a rojo crítico).");
         }
 
-        private static float AltoDeFila(string etiqueta, float anchoTexto) =>
-            Mathf.Max(AltoFilaMinimo, EstiloInterfaz.TextoChico.CalcHeight(new GUIContent(etiqueta), anchoTexto));
+        private void DibujarItemEvento(Rect rect, EventoDefinicionSO evento)
+        {
+            var icono = IconosInterfaz.ParaEvento(evento);
+            var iconoRect = new Rect(rect.x, rect.y + ((rect.height - 14f) * 0.5f), 14f, 14f);
+            if (icono == IconosInterfaz.EventoGenerico)
+            {
+                DibujarMuestra(new Rect(rect.x + 2f, rect.y + ((rect.height - LadoMuestra) * 0.5f), LadoMuestra, LadoMuestra), evento.Color);
+            }
+            else
+            {
+                GUI.DrawTexture(iconoRect, icono, ScaleMode.ScaleToFit);
+            }
+
+            var nombreCorto = NombreCortoDeEvento(evento);
+            GUI.Label(new Rect(iconoRect.xMax + 4f, rect.y, Mathf.Max(10f, rect.xMax - iconoRect.xMax - 4f), rect.height), nombreCorto, _estiloItem);
+            TooltipInterfaz.Mostrar(rect, evento.Nombre, DescripcionDeEvento(evento));
+        }
+
+        private static string NombreCortoDeEvento(EventoDefinicionSO evento) => evento switch
+        {
+            OlaDeCalorDefinicion => "Calor",
+            VientoDefinicion => "Viento",
+            DeshidratacionDefinicion => "Sequía",
+            _ => evento.Nombre,
+        };
+
+        private static string DescripcionDeEvento(EventoDefinicionSO evento) => evento switch
+        {
+            OlaDeCalorDefinicion => "Ola de calor: drena el agua del silo al completar la ruta.",
+            VientoDefinicion => "Viento fuerte: daña la integridad de las cámaras cercanas a la ruta.",
+            DeshidratacionDefinicion => "Vector de deshidratación: reduce la hidratación de los pasillos cercanos.",
+            _ => "Evento climático de estrés que amenaza el vivero.",
+        };
+
+        private void AsegurarEstilos()
+        {
+            if (_estiloItem != null)
+            {
+                return;
+            }
+
+            _estiloItem = new GUIStyle(EstiloInterfaz.TextoChico)
+            {
+                fontSize = 11,
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = false,
+                clipping = TextClipping.Clip,
+            };
+
+            _estiloSeccion = new GUIStyle(EstiloInterfaz.EtiquetaAcento)
+            {
+                fontSize = 10,
+                alignment = TextAnchor.MiddleLeft,
+            };
+        }
 
         // IMGUI in a linear colour space project shows colours lighter than the sprites on the map.
         // Converting them first keeps each swatch equal to the tile or event it explains.

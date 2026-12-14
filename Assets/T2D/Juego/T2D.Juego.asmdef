@@ -3,7 +3,8 @@
     "rootNamespace": "T2D.Juego",
     "references": [
         "T2D.Dominio",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

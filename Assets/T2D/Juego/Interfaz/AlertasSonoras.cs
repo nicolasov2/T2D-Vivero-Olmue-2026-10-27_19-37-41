@@ -17,12 +17,8 @@ namespace T2D.Juego
         private const float SegundosDelPitido = 0.25f;
         private const float TonoHz = 880f;
         private const float Volumen = 0.4f;
-        // The button sits under the speed panel of the right column, clear of the top bar.
-        private const float MargenLateral = 8f;
-        private const float AltoBarra = 48f;
-        private const float Separacion = 8f;
-        private const float AnchoBoton = 184f;
-        private const float AltoBoton = 28f;
+        // The button sits under the speed panel of the right column, clear of the top bar and map.
+        private const float TamanoIcono = 16f;
 
         private readonly Dictionary<PasilloDePlantines, float> _parpadeoHasta = new Dictionary<PasilloDePlantines, float>();
         private Partida _partida;
@@ -156,16 +152,35 @@ namespace T2D.Juego
             }
 
             EstiloInterfaz.AplicarEscala();
+            var anchoBoton = EstiloInterfaz.AnchoColumnaLateral;
+            var altoBoton = EstiloInterfaz.AltoBotonDock;
             var boton = new Rect(
-                EstiloInterfaz.AnchoVirtual - MargenLateral - AnchoBoton,
-                AltoBarra + Separacion + ControlDeVelocidad.Alto + Separacion,
-                AnchoBoton,
-                AltoBoton);
+                EstiloInterfaz.AnchoVirtual - EstiloInterfaz.MargenLateral - anchoBoton,
+                EstiloInterfaz.AltoBarraSuperior + EstiloInterfaz.SeparacionPaneles + ControlDeVelocidad.Alto + EstiloInterfaz.SeparacionPaneles,
+                anchoBoton,
+                altoBoton);
             _zonas.Registrar(boton);
-            if (GUI.Button(boton, SonidoActivo ? "Sonido sí" : "Sonido no", EstiloInterfaz.Boton))
+
+            var estilo = SonidoActivo ? EstiloInterfaz.BotonCompacto : EstiloInterfaz.BotonCompactoAlerta;
+            if (GUI.Button(boton, SonidoActivo ? "Sonido sí" : "Sonido no", estilo))
             {
                 EstablecerSonido(!SonidoActivo);
+                if (SonidoActivo)
+                {
+                    GestorDeAudio.InstanciaActual?.ReproducirSfx(TipoSfx.ClicUi);
+                }
             }
+
+            var icono = SonidoActivo ? IconosInterfaz.SonidoOn : IconosInterfaz.SonidoOff;
+            GUI.DrawTexture(
+                new Rect(boton.x + 12f, boton.y + ((boton.height - TamanoIcono) * 0.5f), TamanoIcono, TamanoIcono),
+                icono,
+                ScaleMode.ScaleToFit);
+
+            TooltipInterfaz.Mostrar(
+                boton,
+                SonidoActivo ? "Audio activado" : "Audio silenciado",
+                "Activa o silencia las alertas sonoras de hidratación, los efectos y la música.");
         }
 
         // Generated in code so no audio file has to be committed (plan D13).
