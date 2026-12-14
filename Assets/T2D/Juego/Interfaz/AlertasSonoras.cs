@@ -17,9 +17,11 @@ namespace T2D.Juego
         private const float SegundosDelPitido = 0.25f;
         private const float TonoHz = 880f;
         private const float Volumen = 0.4f;
-        private const float XBoton = 680f;
-        private const float YBoton = 10f;
-        private const float AnchoBoton = 120f;
+        // The button sits under the speed panel of the right column, clear of the top bar.
+        private const float MargenLateral = 8f;
+        private const float AltoBarra = 48f;
+        private const float Separacion = 8f;
+        private const float AnchoBoton = 184f;
         private const float AltoBoton = 28f;
 
         private readonly Dictionary<PasilloDePlantines, float> _parpadeoHasta = new Dictionary<PasilloDePlantines, float>();
@@ -83,7 +85,11 @@ namespace T2D.Juego
             }
 
             EstiloInterfaz.AplicarEscala();
-            var boton = new Rect(XBoton, YBoton, AnchoBoton, AltoBoton);
+            var boton = new Rect(
+                EstiloInterfaz.AnchoVirtual - MargenLateral - AnchoBoton,
+                AltoBarra + Separacion + ControlDeVelocidad.Alto + Separacion,
+                AnchoBoton,
+                AltoBoton);
             _zonas.Registrar(boton);
             if (GUI.Button(boton, SonidoActivo ? "Sonido sí" : "Sonido no", EstiloInterfaz.Boton))
             {
