@@ -1,4 +1,6 @@
 #nullable enable
+using System;
+
 namespace T2D.Dominio
 {
     /// <summary>UT 1688. Outcome of one step of a stress event.</summary>
