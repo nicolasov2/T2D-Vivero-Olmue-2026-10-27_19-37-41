@@ -17,11 +17,17 @@ namespace T2D.Juego
         /// <summary>Bright emerald-mint tint used when a stress event is neutralized.</summary>
         public static readonly Color ColorNeutralizado = new Color(0.46f, 0.96f, 0.64f, 1f);
 
+        /// <summary>Warm gold tint used for credit rewards earned when neutralizing stress events.</summary>
+        public static readonly Color ColorRecompensa = new Color(1f, 0.84f, 0.34f, 1f);
+
+        /// <summary>Warm amber-coral tint used when spending credits to repair a station.</summary>
+        public static readonly Color ColorReparacion = new Color(0.98f, 0.68f, 0.36f, 1f);
+
         private const int MaxAvisos = 24;
         private const int Profundidad = 5;
         private const float Duracion = 1.25f;
         private const float SubidaVirtual = 48f;
-        private const float AnchoEtiqueta = 220f;
+        private const float AnchoEtiqueta = 260f;
         private const float AltoEtiqueta = 26f;
         private const float InicioDesvanecimiento = 0.45f;
         private const float DesplazamientoSombra = 1.5f;
