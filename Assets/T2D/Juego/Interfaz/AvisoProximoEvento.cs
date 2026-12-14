@@ -5,6 +5,7 @@ namespace T2D.Juego
     /// <summary>
     /// Botanical next-event card in the left dock showing the upcoming stress event glyph, accent tint,
     /// countdown progress bar, seconds remaining, and threat/counterplay hover tooltip.
+    /// Fase 7. Shows the preparation pause countdown between waves instead.
     /// </summary>
     public sealed class AvisoProximoEvento
     {
@@ -17,15 +18,22 @@ namespace T2D.Juego
         private const float AltoBarraCuenta = 7f;
         private const float AltoCuenta = 18f;
 
+        private readonly AvisoDePreparacion _preparacion = new AvisoDePreparacion();
         private GUIStyle _estiloNombre;
         private GUIStyle _estiloCuenta;
 
         /// <summary>Draws the panel with its top-left corner at <paramref name="origen"/> and returns its rectangle.</summary>
-        public Rect Dibujar(Vector2 origen, float ancho, GeneradorDeEventos generador)
+        public Rect Dibujar(Vector2 origen, float ancho, GeneradorDeEventos generador, bool interactivo = true)
         {
+            if (generador.EstaEnPreparacion)
+            {
+                return _preparacion.Dibujar(origen, ancho, generador, interactivo);
+            }
+
             AsegurarEstilos();
             var hayProximo = generador.TryObtenerProximo(out var proximo, out var segundos);
-            var nombre = hayProximo ? proximo.Nombre : "Sin próximos eventos";
+            var despejando = !hayProximo && generador.EstaDespejandoOleada;
+            var nombre = hayProximo ? proximo.Nombre : despejando ? "Detén la oleada en curso" : "Sin próximos eventos";
             var anchoTexto = ancho - (2f * Margen) - (hayProximo ? TamanoIcono + SeparacionIcono : 0f);
             var altoNombre = Mathf.Max(AltoNombreMinimo, _estiloNombre.CalcHeight(new GUIContent(nombre), anchoTexto));
 
@@ -44,6 +52,15 @@ namespace T2D.Juego
             if (!hayProximo)
             {
                 GUI.Label(new Rect(x, y, ancho - (2f * Margen), altoNombre), nombre, EstiloInterfaz.TextoSecundario);
+                if (despejando)
+                {
+                    TooltipInterfaz.Mostrar(
+                        panel,
+                        generador.TituloDeOleada(),
+                        "Ya aparecieron todos los eventos de esta oleada. La pausa de preparación empieza cuando terminen los que siguen en camino.");
+                    return panel;
+                }
+
                 TooltipInterfaz.Mostrar(
                     panel,
                     "Sin eventos pendientes",
@@ -68,7 +85,7 @@ namespace T2D.Juego
             GUI.Label(new Rect(x + TamanoIcono + SeparacionIcono, y, anchoTexto, altoNombre), nombre, _estiloNombre);
             y += altoNombre + 6f;
 
-            var intervalo = Mathf.Max(0.1f, generador.Intervalo);
+            var intervalo = Mathf.Max(0.1f, generador.IntervaloActual);
             var progreso = 1f - Mathf.Clamp01(segundos / intervalo);
             var colorBarra = ControlDeVelocidad.EstaEnPausa ? EstiloInterfaz.ColorAlertaAmbar : colorAcento;
             EstiloInterfaz.DibujarBarraProgreso(new Rect(x, y, ancho - (2f * Margen), AltoBarraCuenta), progreso, colorBarra);
