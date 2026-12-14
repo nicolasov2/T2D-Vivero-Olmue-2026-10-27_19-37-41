@@ -207,12 +207,14 @@ namespace T2D.Juego
         // Reloading the scene builds a new level: full silo, starting credits, no stations, speed x1.
         private static void VolverAEmpezar()
         {
+            GestorDeAudio.InstanciaActual?.ReproducirSfx(TipoSfx.ClicUi);
             ControlDeVelocidad.Restablecer();
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
         private static void IrAlMenuPrincipal()
         {
+            GestorDeAudio.InstanciaActual?.ReproducirSfx(TipoSfx.ClicUi);
             ControlDeVelocidad.Restablecer();
             SceneManager.LoadScene(ControladorDeFlujo.NombreEscenaMenuPrincipal);
         }

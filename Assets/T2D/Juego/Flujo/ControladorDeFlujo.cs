@@ -27,11 +27,12 @@ namespace T2D.Juego
         private const float AnchoColumna = 184f;
         private const float AltoBotonMenuHud = 32f;
 
-        private const float AnchoTarjeta = 380f;
+        private const float AnchoTarjeta = 404f;
         private const float MargenTarjeta = 28f;
-        private const float AnchoBotonModal = 324f;
+        private const float AnchoBotonModal = 348f;
         private const float AltoBotonModal = 44f;
         private const float SeparacionBotones = 12f;
+        private const float AltoPanelAudio = 118f;
 
         private Partida _partida;
         private ZonasDeInterfaz _zonas;
@@ -43,7 +44,19 @@ namespace T2D.Juego
         /// <summary>True while the pause menu modal is open.</summary>
         public bool EstaEnMenuDePausa { get; private set; }
 
-        private bool SonidoActivo => _alertas != null ? _alertas.SonidoActivo : !AudioListener.pause;
+        private bool SonidoActivo
+        {
+            get
+            {
+                var gestor = GestorDeAudio.InstanciaActual;
+                if (gestor != null)
+                {
+                    return !gestor.Configuracion.Silenciado;
+                }
+
+                return _alertas != null ? _alertas.SonidoActivo : !AudioListener.pause;
+            }
+        }
 
         /// <inheritdoc />
         public void Inicializar(Partida partida)
@@ -120,17 +133,15 @@ namespace T2D.Juego
             SceneManager.LoadScene(NombreEscenaMenuPrincipal);
         }
 
-        /// <summary>Toggles audio state in sync with <see cref="AlertasSonoras"/> and <see cref="AudioListener"/>.</summary>
+        /// <summary>Toggles audio state in sync with <see cref="GestorDeAudio"/>, <see cref="AlertasSonoras"/>, and <see cref="AudioListener"/>.</summary>
         public void AlternarSonido()
         {
-            var nuevoEstado = !SonidoActivo;
-            if (_alertas != null)
+            var gestor = GestorDeAudio.AsegurarInstancia();
+            var nuevoEstadoActivo = !SonidoActivo;
+            gestor.EstablecerSilenciado(!nuevoEstadoActivo);
+            if (_alertas != null && _alertas.SonidoActivo != nuevoEstadoActivo)
             {
-                _alertas.EstablecerSonido(nuevoEstado);
-            }
-            else
-            {
-                AudioListener.pause = !nuevoEstado;
+                _alertas.EstablecerSonido(nuevoEstadoActivo);
             }
         }
 
@@ -185,9 +196,9 @@ namespace T2D.Juego
             _tema.DibujarFondoAtenuado(pantalla);
 
             var tieneMenuPrincipal = Application.CanStreamedLevelBeLoaded(NombreEscenaMenuPrincipal);
-            var cantidadBotones = tieneMenuPrincipal ? 4 : 3;
-            var altoBotones = (cantidadBotones * AltoBotonModal) + ((cantidadBotones - 1) * SeparacionBotones);
-            var altoTarjeta = 122f + altoBotones + MargenTarjeta;
+            var altoContenidoBotones = (2f * AltoBotonModal) + SeparacionBotones + 14f + AltoPanelAudio
+                + (tieneMenuPrincipal ? 14f + AltoBotonModal : 0f);
+            var altoTarjeta = 122f + altoContenidoBotones + MargenTarjeta;
             var tarjeta = new Rect(
                 (EstiloInterfaz.AnchoVirtual - AnchoTarjeta) / 2f,
                 (EstiloInterfaz.AltoReferencia - altoTarjeta) / 2f,
@@ -210,32 +221,71 @@ namespace T2D.Juego
             var xBoton = tarjeta.x + ((AnchoTarjeta - AnchoBotonModal) / 2f);
             if (GUI.Button(new Rect(xBoton, y, AnchoBotonModal, AltoBotonModal), "Reanudar", _tema.BotonPrimario))
             {
+                ReproducirClic();
                 Reanudar();
             }
 
             y += AltoBotonModal + SeparacionBotones;
             if (GUI.Button(new Rect(xBoton, y, AnchoBotonModal, AltoBotonModal), "Reiniciar nivel", _tema.BotonSecundario))
             {
+                ReproducirClic();
                 ReiniciarNivel();
             }
 
-            y += AltoBotonModal + SeparacionBotones;
-            var etiquetaSonido = SonidoActivo ? "Sonido: Activado" : "Sonido: Silenciado";
-            if (GUI.Button(new Rect(xBoton, y, AnchoBotonModal, AltoBotonModal), etiquetaSonido, _tema.BotonSecundario))
-            {
-                AlternarSonido();
-            }
+            y += AltoBotonModal + 14f;
+            DibujarPanelAudioEnPausa(new Rect(xBoton, y, AnchoBotonModal, AltoPanelAudio));
 
             if (tieneMenuPrincipal)
             {
-                y += AltoBotonModal + SeparacionBotones;
+                y += AltoPanelAudio + 14f;
                 if (GUI.Button(new Rect(xBoton, y, AnchoBotonModal, AltoBotonModal), "Menú principal", _tema.BotonSecundario))
                 {
+                    ReproducirClic();
                     VolverAlMenuPrincipal();
                 }
             }
 
             TemaBotanico.ConsumirEventosDeRaton();
+        }
+
+        private void DibujarPanelAudioEnPausa(Rect panel)
+        {
+            _tema.DibujarPanelInterno(panel);
+
+            var gestor = GestorDeAudio.AsegurarInstancia();
+            var configuracion = gestor.Configuracion;
+
+            const float rellenoX = 14f;
+            var x = panel.x + rellenoX;
+            var ancho = panel.width - (2f * rellenoX);
+            var y = panel.y + 10f;
+
+            var nuevaMusica = _tema.DibujarControlVolumen(
+                new Rect(x, y, ancho, 26f),
+                "Música",
+                configuracion.VolumenMusica,
+                configuracion.Silenciado);
+            gestor.EstablecerVolumenMusica(nuevaMusica);
+
+            y += 32f;
+            var nuevoSfx = _tema.DibujarControlVolumen(
+                new Rect(x, y, ancho, 26f),
+                "Efectos",
+                configuracion.VolumenSfx,
+                configuracion.Silenciado);
+            gestor.EstablecerVolumenSfx(nuevoSfx);
+
+            y += 34f;
+            var etiquetaSonido = configuracion.Silenciado ? "Activar sonido" : "Silenciar";
+            var estiloSonido = configuracion.Silenciado ? _tema.BotonSilenciado : _tema.BotonCompacto;
+            if (GUI.Button(new Rect(x, y, ancho, 30f), etiquetaSonido, estiloSonido))
+            {
+                AlternarSonido();
+                if (!gestor.Configuracion.Silenciado)
+                {
+                    gestor.ReproducirSfx(TipoSfx.ClicUi);
+                }
+            }
         }
 
         private void DibujarBotonMenuEnHud()
@@ -250,9 +300,13 @@ namespace T2D.Juego
             _zonas.Registrar(boton);
             if (GUI.Button(boton, "Menú (Esc)", EstiloInterfaz.Boton))
             {
+                ReproducirClic();
                 AbrirPausa();
             }
         }
+
+        private static void ReproducirClic() =>
+            GestorDeAudio.InstanciaActual?.ReproducirSfx(TipoSfx.ClicUi);
 
         private bool PartidaEnCurso() =>
             _partida != null && _partida.Nivel != null && _partida.Nivel.Estado.Fase == FasePartida.EnCurso;
