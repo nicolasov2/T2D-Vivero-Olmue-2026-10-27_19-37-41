@@ -20,12 +20,7 @@ namespace T2D.Juego
         public const string NombreEscenaNivelOlmue = "Nivel_Olmue";
 
         private const int ProfundidadModal = -20;
-        private const float MargenLateral = 8f;
-        private const float AltoBarra = 48f;
-        private const float SeparacionColumna = 8f;
-        private const float AltoBotonSonido = 28f;
-        private const float AnchoColumna = 184f;
-        private const float AltoBotonMenuHud = 32f;
+        private const float TamanoIconoMenu = 14f;
 
         private const float AnchoTarjeta = 404f;
         private const float MargenTarjeta = 28f;
@@ -291,18 +286,36 @@ namespace T2D.Juego
         private void DibujarBotonMenuEnHud()
         {
             // Sits in the right column below the sound toggle, clear of the top bar and map seedlings.
-            var y = AltoBarra + SeparacionColumna + ControlDeVelocidad.Alto + SeparacionColumna + AltoBotonSonido + SeparacionColumna;
+            var separacion = EstiloInterfaz.SeparacionPaneles;
+            var anchoColumna = EstiloInterfaz.AnchoColumnaLateral;
+            var altoBoton = EstiloInterfaz.AltoBotonDock;
+            var y = EstiloInterfaz.AltoBarraSuperior
+                + separacion
+                + ControlDeVelocidad.Alto
+                + separacion
+                + altoBoton
+                + separacion;
             var boton = new Rect(
-                EstiloInterfaz.AnchoVirtual - MargenLateral - AnchoColumna,
+                EstiloInterfaz.AnchoVirtual - EstiloInterfaz.MargenLateral - anchoColumna,
                 y,
-                AnchoColumna,
-                AltoBotonMenuHud);
+                anchoColumna,
+                altoBoton);
             _zonas.Registrar(boton);
-            if (GUI.Button(boton, "Menú (Esc)", EstiloInterfaz.Boton))
+            if (GUI.Button(boton, "Menú (Esc)", EstiloInterfaz.BotonCompacto))
             {
                 ReproducirClic();
                 AbrirPausa();
             }
+
+            GUI.DrawTexture(
+                new Rect(boton.x + 12f, boton.y + ((boton.height - TamanoIconoMenu) * 0.5f), TamanoIconoMenu, TamanoIconoMenu),
+                IconosInterfaz.Pausa,
+                ScaleMode.ScaleToFit);
+
+            TooltipInterfaz.Mostrar(
+                boton,
+                "Menú de pausa",
+                "Abre las opciones de pausa, control de volumen, reinicio y retorno al menú principal (Esc).");
         }
 
         private static void ReproducirClic() =>

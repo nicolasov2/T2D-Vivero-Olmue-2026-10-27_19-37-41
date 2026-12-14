@@ -46,6 +46,16 @@ namespace T2D.Juego
             _partida.Nivel.Silo.DanioRecibido += AlRecibirDanioSilo;
         }
 
+        /// <summary>Updates the resting camera position after responsive re-framing without breaking an active shake.</summary>
+        public void ActualizarPosicionBase(Vector3 nuevaPosicionBase)
+        {
+            _posicionBase = nuevaPosicionBase;
+            if (!_sacudidaActiva && _partida != null && _partida.Camara != null)
+            {
+                _partida.Camara.transform.position = _posicionBase;
+            }
+        }
+
         private void OnDestroy()
         {
             if (_partida != null && _partida.Nivel != null)

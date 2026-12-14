@@ -181,9 +181,10 @@ namespace T2D.Juego
             }
 
             var xMax = Mathf.Max(MargenPantalla, anchoVirtual - MargenPantalla - ancho);
-            var yMax = Mathf.Max(MargenSuperior, altoVirtual - MargenPantalla - alto);
+            var yMin = Mathf.Max(MargenSuperior, EstiloInterfaz.PosicionYBarraEventos + EstiloInterfaz.AltoBarraEventos + 4f);
+            var yMax = Mathf.Max(yMin, altoVirtual - EstiloInterfaz.AltoPanelConstruccion - MargenPantalla - alto);
             x = Mathf.Clamp(x, MargenPantalla, xMax);
-            var y = Mathf.Clamp(ancla.y - (alto / 2f), MargenSuperior, yMax);
+            var y = Mathf.Clamp(ancla.y - (alto / 2f), yMin, yMax);
             return new Rect(x, y, ancho, alto);
         }
     }

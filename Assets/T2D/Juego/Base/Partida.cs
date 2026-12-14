@@ -12,9 +12,8 @@ namespace T2D.Juego
     [RequireComponent(typeof(VistaMapa), typeof(ZonasDeInterfaz), typeof(ControladorDeToques))]
     public sealed class Partida : MonoBehaviour
     {
-        private const float MargenVertical = 2f;
-        private const float MargenHorizontal = 0.5f;
-        private const float DesplazamientoVertical = 0.6f;
+        private EfectoCamara _efectoCamara;
+        private float _ultimoAspectoCamara = -1f;
 
         [SerializeField] private NivelDefinicion nivel = null;
         [SerializeField] private PaletaDeTiles paleta = null;
@@ -91,9 +90,24 @@ namespace T2D.Juego
             AsegurarPartesDelSprint2();
             AsegurarMejoras();
             AsegurarLogros();
+            TryGetComponent(out _efectoCamara);
             foreach (var parte in GetComponents<IParteDePartida>())
             {
                 parte.Inicializar(this);
+            }
+        }
+
+        private void Update()
+        {
+            if (Nivel == null || Camara == null)
+            {
+                return;
+            }
+
+            // Re-frame dynamically if the Game viewport aspect changes (e.g. switching 16:9 <-> 16:10 or resizing).
+            if (Mathf.Abs(Camara.aspect - _ultimoAspectoCamara) > 0.001f)
+            {
+                EncuadrarCamara();
             }
         }
 
@@ -123,6 +137,7 @@ namespace T2D.Juego
             Asegurar<EfectosDeRiegoYEventos>();
             Asegurar<BarraDeProgresoEventos>();
             Asegurar<AdaptadorAudioDePartida>();
+            Asegurar<TooltipInterfaz>();
         }
 
         private void AsegurarLogros()
@@ -143,12 +158,45 @@ namespace T2D.Juego
 
         private void EncuadrarCamara()
         {
-            var ancho = Nivel.Cuadricula.Ancho;
-            var alto = Nivel.Cuadricula.Alto;
+            var aspecto = Mathf.Max(0.1f, Camara.aspect);
+            _ultimoAspectoCamara = aspecto;
+
+            var anchoVirtual = EstiloInterfaz.AltoReferencia * aspecto;
+            var anchoMapa = Nivel.Cuadricula.Ancho * grid.cellSize.x;
+            var altoMapa = Nivel.Cuadricula.Alto * grid.cellSize.y;
+
+            var margenIzq = CalculadorDeEncuadre.FraccionDeMargen(EstiloInterfaz.MargenIzquierdoSeguro, anchoVirtual);
+            var margenDer = CalculadorDeEncuadre.FraccionDeMargen(EstiloInterfaz.MargenDerechoSeguro, anchoVirtual);
+            var margenSup = CalculadorDeEncuadre.FraccionDeMargen(EstiloInterfaz.MargenSuperiorSeguro, EstiloInterfaz.AltoReferencia);
+            var margenInf = CalculadorDeEncuadre.FraccionDeMargen(EstiloInterfaz.MargenInferiorSeguro, EstiloInterfaz.AltoReferencia);
+
+            var encuadre = CalculadorDeEncuadre.Calcular(
+                anchoMapa,
+                altoMapa,
+                aspecto,
+                margenIzq,
+                margenDer,
+                margenSup,
+                margenInf);
+
             Camara.orthographic = true;
-            Camara.orthographicSize = Mathf.Max((alto / 2f) + MargenVertical, ((ancho / 2f) + MargenHorizontal) / Camara.aspect);
-            var centro = grid.LocalToWorld(Vector3.Scale(new Vector3(ancho / 2f, (alto / 2f) - DesplazamientoVertical, 0f), grid.cellSize));
-            Camara.transform.position = new Vector3(centro.x, centro.y, Camara.transform.position.z);
+            Camara.orthographicSize = encuadre.TamanoOrtografico;
+
+            var centroLocal = new Vector3(
+                (anchoMapa * 0.5f) + encuadre.DesplazamientoHorizontal,
+                (altoMapa * 0.5f) + encuadre.DesplazamientoVertical,
+                0f);
+            var centroMundo = grid.LocalToWorld(centroLocal);
+            var nuevaPosicion = new Vector3(centroMundo.x, centroMundo.y, Camara.transform.position.z);
+
+            if (_efectoCamara != null)
+            {
+                _efectoCamara.ActualizarPosicionBase(nuevaPosicion);
+            }
+            else
+            {
+                Camara.transform.position = nuevaPosicion;
+            }
         }
     }
 }

@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace T2D.Juego
 {
     /// <summary>
-    /// Screen areas covered by IMGUI panels in the last drawn frame, so a touch on a button is not
-    /// also read as a touch on the map below it.
+    /// Screen areas covered by IMGUI panels in the last drawn frame and any active uGUI EventSystem
+    /// pointer hit, so a touch on a button is not also read as a touch on the map below it.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ZonasDeInterfaz : MonoBehaviour
@@ -30,9 +31,14 @@ namespace T2D.Juego
             _zonas.Add(EstiloInterfaz.APantalla(rectVirtual));
         }
 
-        /// <summary>True when the screen point (input coordinates, origin bottom-left) is over a panel.</summary>
+        /// <summary>True when the pointer is over a uGUI Canvas element or a registered IMGUI panel.</summary>
         public bool Contiene(Vector2 posicionEnPantalla)
         {
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            {
+                return true;
+            }
+
             var enGui = new Vector2(posicionEnPantalla.x, Screen.height - posicionEnPantalla.y);
             foreach (var zona in _zonas)
             {

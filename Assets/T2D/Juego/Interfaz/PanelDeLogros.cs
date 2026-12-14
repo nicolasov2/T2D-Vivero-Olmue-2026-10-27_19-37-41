@@ -7,7 +7,7 @@ namespace T2D.Juego
     [RequireComponent(typeof(GestorDeLogrosPartida), typeof(ZonasDeInterfaz))]
     public sealed class PanelDeLogros : MonoBehaviour, IParteDePartida
     {
-        private const float AnchoAcceso = 184f;
+        private const float AnchoAcceso = EstiloInterfaz.AnchoColumnaLateral;
         private const float AltoAcceso = 38f;
         private const float AltoFila = 104f;
         private const float SeparacionFilas = 8f;
@@ -39,6 +39,8 @@ namespace T2D.Juego
                 return;
             }
 
+            var profundidadAnterior = GUI.depth;
+            GUI.depth = -15;
             EstiloInterfaz.AplicarEscala();
             DibujarAcceso();
             if (_abierto)
@@ -47,15 +49,17 @@ namespace T2D.Juego
             }
 
             _notificacion.Dibujar(_gestor.IconoDe);
+            GUI.depth = profundidadAnterior;
         }
 
         private void DibujarAcceso()
         {
-            var x = EstiloInterfaz.AnchoVirtual - 8f - AnchoAcceso;
-            var y = 48f + 8f + ControlDeVelocidad.Alto + 8f;
+            var x = EstiloInterfaz.AnchoVirtual - EstiloInterfaz.MargenLateral - AnchoAcceso;
+            var y = EstiloInterfaz.AltoBarraSuperior + EstiloInterfaz.SeparacionPaneles +
+                ControlDeVelocidad.Alto + EstiloInterfaz.SeparacionPaneles;
             var boton = new Rect(x, y, AnchoAcceso, AltoAcceso);
             _zonas.Registrar(boton);
-            if (GUI.Button(boton, "Logros", EstiloInterfaz.Boton))
+            if (GUI.Button(boton, new GUIContent("Logros", IconosInterfaz.Neutralizados), EstiloInterfaz.BotonPrimario))
             {
                 AbrirPanelLogros();
             }
@@ -121,15 +125,8 @@ namespace T2D.Juego
 
             var icono = _gestor.IconoDe(logro);
             var rectIcono = new Rect(fila.x + 8f, fila.y + 16f, 48f, 48f);
-            if (icono != null)
-            {
-                GUI.DrawTexture(rectIcono, icono.texture, ScaleMode.ScaleToFit, true);
-            }
-            else
-            {
-                var etiqueta = logro.Condicion == TipoCondicionLogro.EstacionesConstruidas ? "C" : "R";
-                GUI.Box(rectIcono, etiqueta, EstiloInterfaz.Titulo);
-            }
+            var textura = icono != null ? icono.texture : IconosInterfaz.ParaLogro(logro.Condicion);
+            GUI.DrawTexture(rectIcono, textura, ScaleMode.ScaleToFit, true);
 
             var xTexto = fila.x + 68f;
             var anchoTexto = fila.width - 82f;

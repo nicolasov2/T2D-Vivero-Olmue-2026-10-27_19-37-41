@@ -35,6 +35,9 @@ namespace T2D.Juego
         /// <summary>Kinds of event in spawn order.</summary>
         public IReadOnlyList<EventoDefinicionSO> Eventos => eventos;
 
+        /// <summary>Configured seconds between stress event spawns.</summary>
+        public float Intervalo => intervalo;
+
         /// <summary>UT 1751. Domain events currently moving on routes.</summary>
         public IReadOnlyList<EventoEstres> EventosActivos =>
             _activos.Select(vista => vista.Evento).Where(evento => evento != null).ToArray();

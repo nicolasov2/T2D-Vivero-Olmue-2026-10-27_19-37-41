@@ -53,14 +53,8 @@ namespace T2D.Juego
 
         private static void DibujarIcono(Rect rect, Logro logro, Sprite icono)
         {
-            if (icono != null)
-            {
-                GUI.DrawTexture(rect, icono.texture, ScaleMode.ScaleToFit, true);
-                return;
-            }
-
-            var etiqueta = logro.Condicion == TipoCondicionLogro.EstacionesConstruidas ? "C" : "R";
-            GUI.Box(rect, etiqueta, EstiloInterfaz.Titulo);
+            var textura = icono != null ? icono.texture : IconosInterfaz.ParaLogro(logro.Condicion);
+            GUI.DrawTexture(rect, textura, ScaleMode.ScaleToFit, true);
         }
     }
 }

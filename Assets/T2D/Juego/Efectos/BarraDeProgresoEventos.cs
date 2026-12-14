@@ -10,10 +10,8 @@ namespace T2D.Juego
     [RequireComponent(typeof(Partida), typeof(ZonasDeInterfaz))]
     public sealed class BarraDeProgresoEventos : MonoBehaviour, IParteDePartida
     {
-        // Fits in the open band below the 48px top bar and above the map top edge (~77.5px) at both 16:9 and 16:10.
-        private const float PosicionY = 50f;
+        // Fits in the open band below the top bar and above the framed map top edge at 16:9, 16:10, and 4:3.
         private const float AnchoPanel = 380f;
-        private const float AltoPanel = 26f;
         private const float MargenHorizontal = 12f;
         private const float AnchoEtiqueta = 132f;
         private const float AnchoPorcentaje = 42f;
@@ -55,29 +53,40 @@ namespace T2D.Juego
             _tema ??= new TemaBotanico();
             EstiloInterfaz.AplicarEscala();
 
+            var anchoCentralDisponible = Mathf.Max(
+                240f,
+                EstiloInterfaz.AnchoVirtual - EstiloInterfaz.MargenIzquierdoSeguro - EstiloInterfaz.MargenDerechoSeguro);
+            var anchoPanel = Mathf.Min(AnchoPanel, anchoCentralDisponible);
+            var altoPanel = EstiloInterfaz.AltoBarraEventos;
             var panel = new Rect(
-                (EstiloInterfaz.AnchoVirtual - AnchoPanel) / 2f,
-                PosicionY,
-                AnchoPanel,
-                AltoPanel);
+                (EstiloInterfaz.AnchoVirtual - anchoPanel) / 2f,
+                EstiloInterfaz.PosicionYBarraEventos,
+                anchoPanel,
+                altoPanel);
             _zonas.Registrar(panel);
             _tema.DibujarPanelInterno(panel);
 
             var resueltos = Mathf.Max(0, estado.Aparecidos - estado.Activos);
+            var pendientes = Mathf.Max(0, total - estado.Aparecidos);
             var fraccionResueltos = Mathf.Clamp01((float)resueltos / total);
             var fraccionActivos = Mathf.Clamp01((float)estado.Activos / total);
 
-            var rectEtiqueta = new Rect(panel.x + MargenHorizontal, panel.y, AnchoEtiqueta, AltoPanel);
+            var rectEtiqueta = new Rect(panel.x + MargenHorizontal, panel.y, AnchoEtiqueta, altoPanel);
             GUI.Label(rectEtiqueta, $"Evento {estado.Aparecidos} de {total}", _tema.EtiquetaBarra);
 
             var xPista = rectEtiqueta.xMax + SeparacionInterna;
-            var anchoPista = AnchoPanel - (2f * MargenHorizontal) - AnchoEtiqueta - AnchoPorcentaje - (2f * SeparacionInterna);
-            var pista = new Rect(xPista, panel.y + ((AltoPanel - AltoPista) / 2f), anchoPista, AltoPista);
+            var anchoPista = Mathf.Max(40f, anchoPanel - (2f * MargenHorizontal) - AnchoEtiqueta - AnchoPorcentaje - (2f * SeparacionInterna));
+            var pista = new Rect(xPista, panel.y + ((altoPanel - AltoPista) / 2f), anchoPista, AltoPista);
             DibujarPista(pista, fraccionResueltos, fraccionActivos, total);
 
             var porcentaje = Mathf.RoundToInt(fraccionResueltos * 100f);
-            var rectPorcentaje = new Rect(pista.xMax + SeparacionInterna, panel.y, AnchoPorcentaje, AltoPanel);
+            var rectPorcentaje = new Rect(pista.xMax + SeparacionInterna, panel.y, AnchoPorcentaje, altoPanel);
             GUI.Label(rectPorcentaje, $"{porcentaje} %", _tema.ValorBarra);
+
+            TooltipInterfaz.Mostrar(
+                panel,
+                "Progreso del nivel",
+                $"Resueltos: {resueltos} · Activos: {estado.Activos} · Por aparecer: {pendientes}\nDetén todos los eventos protegiendo el silo de agua.");
         }
 
         private void DibujarPista(Rect pista, float fraccionResueltos, float fraccionActivos, int total)
