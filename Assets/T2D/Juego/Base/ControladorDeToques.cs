@@ -41,7 +41,22 @@ namespace T2D.Juego
 
         private void Update()
         {
-            if (_partida == null || !LectorDePuntero.SePresionoEsteFrame())
+            if (_partida == null)
+            {
+                return;
+            }
+
+            if (LectorDePuntero.SePresionoEscapeEsteFrame())
+            {
+                if (_partida.Selector.Estado is not SinSeleccion)
+                {
+                    LimpiarSeleccion();
+                }
+
+                return;
+            }
+
+            if (!LectorDePuntero.SePresionoEsteFrame())
             {
                 return;
             }

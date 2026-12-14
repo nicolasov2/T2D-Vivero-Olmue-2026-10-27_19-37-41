@@ -30,6 +30,7 @@ No ejecutes **T2D → Crear escena de prueba** salvo que la escena se rompa: reg
 | Tocar una casilla con la cámara elegida y luego **Confirmar** | Se instala la cámara y se descuentan los créditos (1687). **Cancelar** no cobra nada (1787). |
 | Tocar una cámara instalada | Muestra su radio (1687), su integridad (1689) y el botón **Desmantelar** con el reembolso (1766). |
 | Tocar un pasillo de plantines | Rótulo con la especie, los plantines y la hidratación (1686, 1690). |
+| **Escape** o tocar fuera del mapa | Cancela la selección de construcción sin instalar ni cobrar (1810). |
 
 Cada 4 segundos aparece un evento, en este orden: ola de calor (naranja), viento fuerte (azul) y vector de deshidratación (amarillo).
 
@@ -103,6 +104,7 @@ En cada fila, **T** es un test EditMode, en el archivo de tests de la UT. **M** 
 | 1687 · PA2–PA4 Instalar, cobrar, ocupar | T · M: con Confirmar aparece la cámara; el HUD baja 60/40; intenta otra vez en esa casilla y sale "La casilla ya está ocupada". |
 | 1687 · PA5 Radio | T · M: tocar la cámara muestra el círculo azul. |
 | 1787 · PA1–PA4 | T `PA1_`…`PA4_` · M: marco amarillo, previsualización con botones, Cancelar no cobra, Confirmar instala. |
+| 1810 · Continuación de selección | T `UT1810_` · M: Confirmar solo se habilita con una casilla válida; Escape o tocar fuera del mapa cancela; cambiar estación conserva la casilla. |
 | 1766 · PA1–PA4 | T `PA1_`…`PA4_` · M: el panel dice "Recuperas: 30 agua · 20 energía", la cámara desaparece, el HUD suma y la casilla vuelve a ser válida. |
 | 1688 · PA1–PA4 | T `PA1_`…`PA4_` · M: la ola naranja sale de la entrada y la barra del silo baja al llegar; edita `Ola_de_calor` en Play. |
 | 1688 · PA5 Pool | M: en *Hierarchy*, bajo `Partida` hay 30 `Evento` desde el inicio y no aumentan; la consola no avisa ampliación. |

@@ -41,6 +41,17 @@ namespace T2D.Dominio
         /// <summary>Clears everything without building or charging.</summary>
         public void Cancelar() => Estado = SinSeleccion.Instancia;
 
+        /// <summary>True only while the current preview can still be placed with the current balance.</summary>
+        public bool PuedeConfirmar(ServicioDeConstruccion construccion)
+        {
+            if (Estado is not Previsualizando previa)
+            {
+                return false;
+            }
+
+            return construccion.Validar(previa.Definicion, previa.Posicion) == ResultadoColocacion.Valida;
+        }
+
         /// <summary>Builds the previewed station. On success the selection resets; on failure it stays so the player can move it.</summary>
         public Resultado<Estacion, ResultadoColocacion> Confirmar(ServicioDeConstruccion construccion)
         {
