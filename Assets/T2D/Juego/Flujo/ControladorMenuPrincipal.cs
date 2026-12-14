@@ -11,7 +11,8 @@ namespace T2D.Juego
     public sealed class ControladorMenuPrincipal : MonoBehaviour
     {
         private const float AnchoTarjetaMenu = 540f;
-        private const float AltoTarjetaMenu = 390f;
+        private const float AltoTarjetaMenu = 496f;
+        private const float AltoPanelAudio = 96f;
         private const float AnchoTarjetaInstrucciones = 660f;
         private const float AltoTarjetaInstrucciones = 524f;
         private const float Margen = 28f;
@@ -46,6 +47,7 @@ namespace T2D.Juego
         private void Start()
         {
             ControlDeVelocidad.Restablecer();
+            GestorDeAudio.AsegurarInstancia().AsegurarMusicaEnCurso();
         }
 
         private void OnDestroy()
@@ -104,20 +106,66 @@ namespace T2D.Juego
             var y = tarjeta.y + 182f;
             if (GUI.Button(new Rect(xBoton, y, AnchoBotonMenu, AltoBoton), "Jugar", _tema.BotonPrimario))
             {
+                ReproducirClic();
                 IniciarJuego();
             }
 
             y += AltoBoton + SeparacionBotones;
             if (GUI.Button(new Rect(xBoton, y, AnchoBotonMenu, AltoBoton), "Cómo jugar", _tema.BotonSecundario))
             {
+                ReproducirClic();
                 _mostrandoInstrucciones = true;
             }
 
             y += AltoBoton + SeparacionBotones;
             if (GUI.Button(new Rect(xBoton, y, AnchoBotonMenu, AltoBoton), "Salir", _tema.BotonSecundario))
             {
+                ReproducirClic();
                 Salir();
             }
+
+            DibujarBarraAudio(new Rect(xContenido, tarjeta.y + 374f, anchoContenido, AltoPanelAudio));
+        }
+
+        private void DibujarBarraAudio(Rect panel)
+        {
+            _tema.DibujarPanelInterno(panel);
+
+            var gestor = GestorDeAudio.AsegurarInstancia();
+            var configuracion = gestor.Configuracion;
+
+            const float rellenoX = 14f;
+            var x = panel.x + rellenoX;
+            var ancho = panel.width - (2f * rellenoX);
+
+            GUI.Label(new Rect(x, panel.y + 8f, 120f, 24f), "Audio", _tema.TituloSeccion);
+
+            const float anchoBotonSilencio = 136f;
+            var botonSilencio = new Rect(x + ancho - anchoBotonSilencio, panel.y + 8f, anchoBotonSilencio, 24f);
+            var etiquetaSilencio = configuracion.Silenciado ? "Activar sonido" : "Silenciar";
+            var estiloSilencio = configuracion.Silenciado ? _tema.BotonSilenciado : _tema.BotonCompacto;
+            if (GUI.Button(botonSilencio, etiquetaSilencio, estiloSilencio))
+            {
+                gestor.AlternarSilencio();
+                if (!gestor.Configuracion.Silenciado)
+                {
+                    gestor.ReproducirSfx(TipoSfx.ClicUi);
+                }
+            }
+
+            var nuevaMusica = _tema.DibujarControlVolumen(
+                new Rect(x, panel.y + 38f, ancho, 24f),
+                "Música",
+                configuracion.VolumenMusica,
+                configuracion.Silenciado);
+            gestor.EstablecerVolumenMusica(nuevaMusica);
+
+            var nuevoSfx = _tema.DibujarControlVolumen(
+                new Rect(x, panel.y + 66f, ancho, 24f),
+                "Efectos",
+                configuracion.VolumenSfx,
+                configuracion.Silenciado);
+            gestor.EstablecerVolumenSfx(nuevoSfx);
         }
 
         private void DibujarPanelInstrucciones()
@@ -164,9 +212,13 @@ namespace T2D.Juego
                 46f);
             if (GUI.Button(botonVolver, "Volver", _tema.BotonPrimario))
             {
+                ReproducirClic();
                 _mostrandoInstrucciones = false;
             }
         }
+
+        private static void ReproducirClic() =>
+            GestorDeAudio.InstanciaActual?.ReproducirSfx(TipoSfx.ClicUi);
 
         private static void IniciarJuego()
         {

@@ -23,6 +23,8 @@ namespace T2D.Juego
         private static readonly Color ColorAcentoVerdeHover = new Color(57f / 255f, 153f / 255f, 97f / 255f, 1f);
         private static readonly Color ColorAcentoVerdeActivo = new Color(35f / 255f, 97f / 255f, 61f / 255f, 1f);
         private static readonly Color ColorAcentoTerracota = new Color(184f / 255f, 74f / 255f, 57f / 255f, 1f);
+        private static readonly Color ColorAcentoTerracotaHover = new Color(204f / 255f, 92f / 255f, 74f / 255f, 1f);
+        private static readonly Color ColorAcentoTerracotaActivo = new Color(150f / 255f, 58f / 255f, 44f / 255f, 1f);
         private static readonly Color ColorSecundario = new Color(36f / 255f, 56f / 255f, 45f / 255f, 1f);
         private static readonly Color ColorSecundarioHover = new Color(47f / 255f, 74f / 255f, 60f / 255f, 1f);
         private static readonly Color ColorSecundarioActivo = new Color(27f / 255f, 43f / 255f, 34f / 255f, 1f);
@@ -36,6 +38,7 @@ namespace T2D.Juego
         private static readonly Color ColorFondoBarraProgreso = new Color(11f / 255f, 20f / 255f, 15f / 255f, 1f);
         private static readonly Color ColorProgresoResuelto = new Color(58f / 255f, 166f / 255f, 103f / 255f, 1f);
         private static readonly Color ColorProgresoActivo = new Color(224f / 255f, 166f / 255f, 62f / 255f, 1f);
+        private static readonly Color ColorBarraSilenciada = new Color(72f / 255f, 94f / 255f, 82f / 255f, 1f);
 
         private readonly List<Texture2D> _texturas = new List<Texture2D>();
         private readonly Texture2D _fondoAtenuado;
@@ -45,6 +48,10 @@ namespace T2D.Juego
         private readonly Texture2D _panelInterno;
         private readonly Texture2D _bordeInterno;
         private readonly Texture2D _separador;
+        private readonly Texture2D _rellenoSilenciado;
+        private readonly GUIStyle _estiloPistaSlider;
+        private readonly GUIStyle _estiloTiradorSlider;
+        private readonly GUIStyle _estiloTiradorSilenciado;
 
         private bool _desechado;
 
@@ -62,12 +69,18 @@ namespace T2D.Juego
             FondoBarraProgreso = CrearTextura(ColorFondoBarraProgreso);
             RellenoProgresoResuelto = CrearTextura(ColorProgresoResuelto);
             RellenoProgresoActivo = CrearTextura(ColorProgresoActivo);
+            _rellenoSilenciado = CrearTextura(ColorBarraSilenciada);
 
+            var transparente = CrearTextura(Color.clear);
+            var tiradorNormal = CrearTextura(ColorTextoPrimario);
+            var tiradorSilenciado = CrearTextura(ColorTextoSecundario);
             var botonPrimarioHover = CrearTextura(ColorAcentoVerdeHover);
             var botonPrimarioActivo = CrearTextura(ColorAcentoVerdeActivo);
             var botonSecundario = CrearTextura(ColorSecundario);
             var botonSecundarioHover = CrearTextura(ColorSecundarioHover);
             var botonSecundarioActivo = CrearTextura(ColorSecundarioActivo);
+            var botonTerracotaHover = CrearTextura(ColorAcentoTerracotaHover);
+            var botonTerracotaActivo = CrearTextura(ColorAcentoTerracotaActivo);
 
             TituloGrande = CrearTexto(36, FontStyle.Bold, TextAnchor.MiddleCenter, ColorTextoPrimario);
             TituloModal = CrearTexto(28, FontStyle.Bold, TextAnchor.MiddleCenter, ColorTextoPrimario);
@@ -84,6 +97,19 @@ namespace T2D.Juego
 
             BotonPrimario = CrearBoton(AcentoVerde, botonPrimarioHover, botonPrimarioActivo, ColorTextoPrimario, 17);
             BotonSecundario = CrearBoton(botonSecundario, botonSecundarioHover, botonSecundarioActivo, ColorTextoPrimario, 16);
+            BotonCompacto = CrearBotonCompacto(botonSecundario, botonSecundarioHover, botonSecundarioActivo, ColorTextoPrimario, 13);
+            BotonSilenciado = CrearBotonCompacto(AcentoTerracota, botonTerracotaHover, botonTerracotaActivo, ColorTextoPrimario, 13);
+
+            _estiloPistaSlider = new GUIStyle
+            {
+                fixedHeight = 18f,
+                margin = new RectOffset(0, 0, 0, 0),
+                padding = new RectOffset(0, 0, 0, 0),
+            };
+            _estiloPistaSlider.normal.background = transparente;
+
+            _estiloTiradorSlider = CrearTiradorSlider(tiradorNormal, botonPrimarioHover, AcentoVerde);
+            _estiloTiradorSilenciado = CrearTiradorSlider(tiradorSilenciado, tiradorNormal, tiradorNormal);
         }
 
         public Texture2D AcentoVerde { get; }
@@ -124,6 +150,10 @@ namespace T2D.Juego
 
         public GUIStyle BotonSecundario { get; }
 
+        public GUIStyle BotonCompacto { get; }
+
+        public GUIStyle BotonSilenciado { get; }
+
         /// <summary>Draws a dimmed full-screen backdrop for modals.</summary>
         public void DibujarFondoAtenuado(Rect pantalla) => GUI.DrawTexture(pantalla, _fondoAtenuado);
 
@@ -157,6 +187,49 @@ namespace T2D.Juego
         /// <summary>Draws a subtle horizontal divider line.</summary>
         public void DibujarSeparador(float x, float y, float ancho) =>
             GUI.DrawTexture(new Rect(x, y, ancho, 1f), _separador);
+
+        /// <summary>
+        /// Draws a labeled botanical volume slider row (label, filled track, and percentage)
+        /// and returns the updated normalized value in [0, 1].
+        /// </summary>
+        public float DibujarControlVolumen(Rect fila, string etiqueta, float valorActual, bool silenciado)
+        {
+            const float anchoEtiqueta = 66f;
+            const float anchoPorcentaje = 44f;
+            const float separacion = 8f;
+            const float altoPista = 8f;
+            const float altoSlider = 18f;
+
+            var valor = Mathf.Clamp01(valorActual);
+            GUI.Label(new Rect(fila.x, fila.y, anchoEtiqueta, fila.height), etiqueta, EtiquetaBarra);
+
+            var xSlider = fila.x + anchoEtiqueta + separacion;
+            var anchoSlider = Mathf.Max(40f, fila.width - anchoEtiqueta - anchoPorcentaje - (2f * separacion));
+            var yPista = fila.y + ((fila.height - altoPista) / 2f);
+            GUI.DrawTexture(new Rect(xSlider, yPista, anchoSlider, altoPista), FondoBarraProgreso);
+            if (valor > 0.001f)
+            {
+                GUI.DrawTexture(
+                    new Rect(xSlider, yPista, anchoSlider * valor, altoPista),
+                    silenciado ? _rellenoSilenciado : RellenoProgresoResuelto);
+            }
+
+            var ySlider = fila.y + ((fila.height - altoSlider) / 2f);
+            var nuevoValor = GUI.HorizontalSlider(
+                new Rect(xSlider, ySlider, anchoSlider, altoSlider),
+                valor,
+                0f,
+                1f,
+                _estiloPistaSlider,
+                silenciado ? _estiloTiradorSilenciado : _estiloTiradorSlider);
+
+            GUI.Label(
+                new Rect(fila.xMax - anchoPorcentaje, fila.y, anchoPorcentaje, fila.height),
+                $"{Mathf.RoundToInt(Mathf.Clamp01(nuevoValor) * 100f)}%",
+                ValorBarra);
+
+            return Mathf.Clamp01(nuevoValor);
+        }
 
         /// <summary>
         /// Swallows remaining mouse events so clicks on a modal backdrop never pass through to
@@ -239,6 +312,29 @@ namespace T2D.Juego
             estilo.active.textColor = texto;
             estilo.focused.background = hover;
             estilo.focused.textColor = texto;
+            return estilo;
+        }
+
+        private static GUIStyle CrearBotonCompacto(Texture2D normal, Texture2D hover, Texture2D activo, Color texto, int tamanoFuente)
+        {
+            var estilo = CrearBoton(normal, hover, activo, texto, tamanoFuente);
+            estilo.padding = new RectOffset(10, 10, 4, 4);
+            return estilo;
+        }
+
+        private static GUIStyle CrearTiradorSlider(Texture2D normal, Texture2D hover, Texture2D activo)
+        {
+            var estilo = new GUIStyle
+            {
+                fixedWidth = 14f,
+                fixedHeight = 18f,
+                margin = new RectOffset(0, 0, 0, 0),
+                padding = new RectOffset(0, 0, 0, 0),
+            };
+            estilo.normal.background = normal;
+            estilo.hover.background = hover;
+            estilo.active.background = activo;
+            estilo.focused.background = hover;
             return estilo;
         }
     }

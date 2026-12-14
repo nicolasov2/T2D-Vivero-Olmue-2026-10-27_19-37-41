@@ -121,6 +121,7 @@ namespace T2D.Juego
             Asegurar<EfectoCamara>();
             Asegurar<EfectosDeRiegoYEventos>();
             Asegurar<BarraDeProgresoEventos>();
+            Asegurar<AdaptadorAudioDePartida>();
         }
 
         private string BuscarReferenciaFaltante()

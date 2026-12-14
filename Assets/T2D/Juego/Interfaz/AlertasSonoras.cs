@@ -30,6 +30,8 @@ namespace T2D.Juego
         private DetectorDeCaidas _detector;
         private AudioSource _parlante;
         private AudioClip _pitido;
+        private GestorDeAudio _gestorAudio;
+        private bool _sincronizandoAudio;
 
         /// <summary>True until the player silences the alerts. Sound is on by default.</summary>
         public bool SonidoActivo { get; private set; } = true;
@@ -43,7 +45,25 @@ namespace T2D.Juego
             _parlante = gameObject.AddComponent<AudioSource>();
             _parlante.playOnAwake = false;
             _pitido = CrearPitido();
-            SonidoActivo = !AudioListener.pause;
+
+            _gestorAudio = GestorDeAudio.AsegurarInstancia();
+            _gestorAudio.ConfiguracionCambiada += AlCambiarConfiguracionDeAudio;
+            SonidoActivo = !_gestorAudio.Configuracion.Silenciado;
+            AudioListener.pause = !SonidoActivo;
+        }
+
+        private void OnDestroy()
+        {
+            if (_gestorAudio != null)
+            {
+                _gestorAudio.ConfiguracionCambiada -= AlCambiarConfiguracionDeAudio;
+            }
+
+            if (_pitido != null)
+            {
+                Destroy(_pitido);
+                _pitido = null;
+            }
         }
 
         /// <summary>Updates alert audio state and synchronizes global audio playback.</summary>
@@ -51,6 +71,40 @@ namespace T2D.Juego
         {
             SonidoActivo = activo;
             AudioListener.pause = !activo;
+            if (_sincronizandoAudio || _gestorAudio == null)
+            {
+                return;
+            }
+
+            _sincronizandoAudio = true;
+            try
+            {
+                _gestorAudio.EstablecerSilenciado(!activo);
+            }
+            finally
+            {
+                _sincronizandoAudio = false;
+            }
+        }
+
+        private void AlCambiarConfiguracionDeAudio()
+        {
+            if (_sincronizandoAudio || _gestorAudio == null)
+            {
+                return;
+            }
+
+            _sincronizandoAudio = true;
+            try
+            {
+                var activo = !_gestorAudio.Configuracion.Silenciado;
+                SonidoActivo = activo;
+                AudioListener.pause = !activo;
+            }
+            finally
+            {
+                _sincronizandoAudio = false;
+            }
         }
 
         /// <summary>True while the label of the row must blink.</summary>
@@ -82,9 +136,15 @@ namespace T2D.Juego
         private void Alertar(PasilloDePlantines pasillo)
         {
             _parpadeoHasta[pasillo] = Time.time + SegundosParpadeando;
-            if (SonidoActivo)
+            if (!SonidoActivo)
             {
-                _parlante.PlayOneShot(_pitido, Volumen);
+                return;
+            }
+
+            var gananciaSfx = _gestorAudio != null ? _gestorAudio.Configuracion.GananciaSfxEfectiva : 1f;
+            if (gananciaSfx > 0f)
+            {
+                _parlante.PlayOneShot(_pitido, Volumen * gananciaSfx);
             }
         }
 
