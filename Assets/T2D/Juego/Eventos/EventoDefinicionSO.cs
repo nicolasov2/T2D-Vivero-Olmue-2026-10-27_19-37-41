@@ -17,12 +17,22 @@ namespace T2D.Juego
         [SerializeField] private int danioAlSilo = 10;
         [SerializeField, Min(1)] private int intensidad = 3;
         [SerializeField] private Color color = Color.white;
+        [Tooltip("Créditos de agua que otorga al neutralizar el evento. No puede ser negativo; si no, la partida no parte.")]
+        [SerializeField] private int recompensaAgua;
+        [Tooltip("Créditos de energía que otorga al neutralizar el evento. No puede ser negativo; si no, la partida no parte.")]
+        [SerializeField] private int recompensaEnergia;
 
         /// <summary>Name shown to the player.</summary>
         public string Nombre => nombre;
 
         /// <summary>Tint of the event on the map.</summary>
         public Color Color => color;
+
+        /// <summary>Water credits awarded when this event is neutralized.</summary>
+        public int RecompensaAgua => recompensaAgua;
+
+        /// <summary>Energy credits awarded when this event is neutralized.</summary>
+        public int RecompensaEnergia => recompensaEnergia;
 
         /// <summary>Reach of the effect in cells; 0 when the event has no area effect.</summary>
         protected virtual int Alcance => 0;
@@ -31,11 +41,24 @@ namespace T2D.Juego
         protected virtual int DanioDelEfecto => 0;
 
         /// <summary>UT 1811. First invalid value, explained for the console; empty when the event can be used.</summary>
-        public string BuscarError() => DefinicionEvento.BuscarError(nombre, velocidad, danioAlSilo, Alcance, DanioDelEfecto);
+        public string BuscarError() => DefinicionEvento.BuscarError(
+            nombre,
+            velocidad,
+            danioAlSilo,
+            Alcance,
+            DanioDelEfecto,
+            recompensaAgua,
+            recompensaEnergia);
 
         /// <summary>Builds a fresh domain definition, so edits made during Play apply to the next event.</summary>
         public DefinicionEvento ADefinicion() =>
-            new DefinicionEvento(nombre, velocidad, danioAlSilo, CrearEfecto(), Mathf.Max(1, intensidad));
+            new DefinicionEvento(
+                nombre,
+                velocidad,
+                danioAlSilo,
+                CrearEfecto(),
+                Mathf.Max(1, intensidad),
+                new Costo(Mathf.Max(0, recompensaAgua), Mathf.Max(0, recompensaEnergia)));
 
         /// <summary>What this kind of event does on every cell it enters.</summary>
         protected abstract IEfectoDeEvento CrearEfecto();

@@ -12,12 +12,14 @@ namespace T2D.Dominio
             Estacion estacion,
             Posicion[] casillasAfectadas,
             int eventosImpactados,
-            Posicion[]? casillasDeEventos = null)
+            Posicion[]? casillasDeEventos = null,
+            Costo recompensaObtenida = default)
         {
             Estacion = estacion;
             CasillasAfectadas = casillasAfectadas;
             EventosImpactados = eventosImpactados;
             CasillasDeEventos = casillasDeEventos ?? Array.Empty<Posicion>();
+            RecompensaObtenida = recompensaObtenida;
         }
 
         /// <summary>Station that launched this burst.</summary>
@@ -31,6 +33,9 @@ namespace T2D.Dominio
 
         /// <summary>Cells of stress events whose intensity was reduced by this burst.</summary>
         public IReadOnlyList<Posicion> CasillasDeEventos { get; }
+
+        /// <summary>Total credits awarded by events neutralized during this burst.</summary>
+        public Costo RecompensaObtenida { get; }
     }
 
     /// <summary>UT 1751. Runs independent, water-funded precision irrigation cycles for stations.</summary>
@@ -117,11 +122,20 @@ namespace T2D.Dominio
 
                     var eventosImpactados = 0;
                     var casillasDeEventos = new HashSet<Posicion>();
+                    var aguaRecompensa = 0;
+                    var energiaRecompensa = 0;
                     foreach (var evento in eventosAlAlcance)
                     {
                         if (evento.RecibirRafaga(definicion.PotenciaRiego))
                         {
                             EventosNeutralizados++;
+                            var recompensa = evento.Definicion.RecompensaAlNeutralizar;
+                            if (recompensa.Agua > 0 || recompensa.Energia > 0)
+                            {
+                                creditos.Abonar(recompensa);
+                                aguaRecompensa += recompensa.Agua;
+                                energiaRecompensa += recompensa.Energia;
+                            }
                         }
 
                         eventosImpactados++;
@@ -129,7 +143,8 @@ namespace T2D.Dominio
                         casillasDeEventos.Add(evento.Posicion);
                     }
 
-                    rafagas.Add(new RafagaDeRiego(estacion, casillas.ToArray(), eventosImpactados, casillasDeEventos.ToArray()));
+                    var recompensaObtenida = new Costo(aguaRecompensa, energiaRecompensa);
+                    rafagas.Add(new RafagaDeRiego(estacion, casillas.ToArray(), eventosImpactados, casillasDeEventos.ToArray(), recompensaObtenida));
                 }
             }
 

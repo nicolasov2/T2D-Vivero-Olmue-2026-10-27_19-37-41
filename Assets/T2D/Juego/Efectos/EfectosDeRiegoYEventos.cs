@@ -198,6 +198,8 @@ namespace T2D.Juego
                 var esEvento = ContienePosicion(rafaga.CasillasDeEventos, casilla);
                 LanzarChorroACelda(origen, destino, gotasPorCasilla, esEvento);
             }
+
+            MostrarRecompensaSiCorresponde(rafaga, origen);
         }
 
         private void AlTerminarEvento(EventoEstres evento, Vector3 posicionMundo, bool fueNeutralizado)
@@ -460,6 +462,38 @@ namespace T2D.Juego
                 "Efecto destello",
                 _partida.SpriteCirculo,
                 OrdenDeDibujo.EfectoImpacto);
+
+        private void MostrarRecompensaSiCorresponde(RafagaDeRiego rafaga, Vector3 posicionEstacion)
+        {
+            if (_avisos == null)
+            {
+                return;
+            }
+
+            var recompensa = rafaga.RecompensaObtenida;
+            if (recompensa.Agua <= 0 && recompensa.Energia <= 0)
+            {
+                return;
+            }
+
+            var posicionAviso = rafaga.CasillasDeEventos.Count > 0
+                ? _mapa.CentroDe(rafaga.CasillasDeEventos[0])
+                : posicionEstacion;
+            _avisos.Mostrar(
+                FormatearRecompensa(recompensa),
+                posicionAviso + new Vector3(0f, ElevacionAvisoNeutralizado, 0f),
+                AvisosFlotantesDeMundo.ColorRecompensa);
+        }
+
+        private static string FormatearRecompensa(Costo recompensa)
+        {
+            if (recompensa.Agua > 0 && recompensa.Energia > 0)
+            {
+                return $"+{recompensa.Agua} agua · +{recompensa.Energia} energía";
+            }
+
+            return recompensa.Agua > 0 ? $"+{recompensa.Agua} agua" : $"+{recompensa.Energia} energía";
+        }
 
         private static bool ContienePosicion(IReadOnlyList<Posicion> posiciones, Posicion buscada)
         {

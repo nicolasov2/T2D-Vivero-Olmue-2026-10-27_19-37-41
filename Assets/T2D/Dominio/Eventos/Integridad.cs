@@ -47,5 +47,26 @@ namespace T2D.Dominio
 
             return recibido;
         }
+
+        /// <summary>Restores integrity up to <see cref="Maxima"/>. Returns the points actually restored.</summary>
+        public int Reparar(int cantidad)
+        {
+            if (cantidad < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(cantidad), "La reparación no puede ser negativa.");
+            }
+
+            var restaurado = Math.Min(cantidad, Maxima - Actual);
+            Actual += restaurado;
+            if (restaurado > 0)
+            {
+                Cambio?.Invoke();
+            }
+
+            return restaurado;
+        }
+
+        /// <summary>Restores integrity completely to <see cref="Maxima"/>. Returns the points actually restored.</summary>
+        public int RepararPorCompleto() => Reparar(Maxima - Actual);
     }
 }

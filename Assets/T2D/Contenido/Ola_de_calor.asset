@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Ola_de_calor
   m_EditorClassIdentifier: T2D.Juego::T2D.Juego.OlaDeCalorDefinicion
   nombre: Ola de calor
-  velocidad: 2
-  danioAlSilo: 10
+  velocidad: 1.8
+  danioAlSilo: 20
   intensidad: 3
   color: {r: 0.9098039, g: 0.34901962, b: 0.047058824, a: 1}
+  recompensaAgua: 20
+  recompensaEnergia: 15

@@ -16,7 +16,7 @@ MonoBehaviour:
   ancho: 16
   alto: 9
   silo: {x: 15, y: 4}
-  capacidadSilo: 200
+  capacidadSilo: 120
   aguaInicial: 300
   energiaInicial: 150
   rutas:

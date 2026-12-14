@@ -18,15 +18,23 @@ namespace T2D.Juego
         [SerializeField] private Color colorIntegro = new Color(0.3f, 0.75f, 0.3f);
         [SerializeField] private Color colorDaniado = new Color(0.85f, 0.25f, 0.2f);
         [SerializeField] private Color colorFondoBarra = new Color(0.15f, 0.15f, 0.15f, 0.8f);
+        [SerializeField] private Color tinteDaniadoOperativo = new Color(1f, 0.74f, 0.34f, 1f);
 
         private SpriteRenderer[] _renderers;
+        private Color[] _coloresOriginales;
         private Integridad _integridad;
         private SpriteRenderer _relleno;
 
         private void Start()
         {
-            // Collected before the bar exists, so only the station itself turns grey.
+            // Collected before the bar exists, so only the station itself changes tint.
             _renderers = GetComponentsInChildren<SpriteRenderer>();
+            _coloresOriginales = new Color[_renderers.Length];
+            for (var i = 0; i < _renderers.Length; i++)
+            {
+                _coloresOriginales[i] = _renderers[i].color;
+            }
+
             var vista = GetComponent<VistaEstacion>();
             _integridad = vista.Estacion.Integridad;
             CrearBarra(vista.Partida);
@@ -58,14 +66,31 @@ namespace T2D.Juego
             // Anchored on the left edge, so the bar shrinks towards the left.
             _relleno.transform.localPosition = new Vector3((ancho - AnchoBarra) / (2f * escala), AlturaBarra / escala, 0f);
             _relleno.color = Color.Lerp(colorDaniado, colorIntegro, fraccion);
-            if (!_integridad.EstaFueraDeServicio)
+
+            if (_integridad.EstaFueraDeServicio)
             {
+                for (var i = 0; i < _renderers.Length; i++)
+                {
+                    _renderers[i].color = colorFueraDeServicio;
+                }
+
                 return;
             }
 
-            foreach (var renderer in _renderers)
+            var daniadaPorDebajoDeMitad = fraccion < 0.5f;
+            for (var i = 0; i < _renderers.Length; i++)
             {
-                renderer.color = colorFueraDeServicio;
+                var original = _coloresOriginales[i];
+                if (daniadaPorDebajoDeMitad)
+                {
+                    var tinte = Color.Lerp(original, tinteDaniadoOperativo, 0.35f);
+                    tinte.a = original.a;
+                    _renderers[i].color = tinte;
+                }
+                else
+                {
+                    _renderers[i].color = original;
+                }
             }
         }
 
