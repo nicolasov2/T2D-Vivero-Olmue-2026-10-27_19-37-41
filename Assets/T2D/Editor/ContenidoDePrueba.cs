@@ -8,16 +8,23 @@ namespace T2D.Herramientas
     /// <summary>Level, station and event assets of the test scene. Existing assets are reused, never overwritten.</summary>
     internal sealed class ContenidoDePrueba
     {
-        private ContenidoDePrueba(NivelDefinicion nivel, EstacionDefinicionSO camara, IReadOnlyList<EventoDefinicionSO> eventos)
+        private ContenidoDePrueba(
+            NivelDefinicion nivel,
+            EstacionDefinicionSO camara,
+            CatalogoLogrosSO catalogoLogros,
+            IReadOnlyList<EventoDefinicionSO> eventos)
         {
             Nivel = nivel;
             Camara = camara;
+            CatalogoLogros = catalogoLogros;
             Eventos = eventos;
         }
 
         public NivelDefinicion Nivel { get; }
 
         public EstacionDefinicionSO Camara { get; }
+
+        public CatalogoLogrosSO CatalogoLogros { get; }
 
         public IReadOnlyList<EventoDefinicionSO> Eventos { get; }
 
@@ -26,6 +33,7 @@ namespace T2D.Herramientas
         {
             var nivel = CargarOCrear<NivelDefinicion>($"{carpeta}/Nivel_Olmue.asset", _ => { });
             var camara = CargarOCrear<EstacionDefinicionSO>($"{carpeta}/Camara_SBC.asset", _ => { });
+            var catalogoLogros = CargarOCrear<CatalogoLogrosSO>($"{carpeta}/CatalogoLogros.asset", _ => { });
             var ola = CargarOCrear<OlaDeCalorDefinicion>($"{carpeta}/Ola_de_calor.asset", s => Evento(s, "Ola de calor", 2f, 10, "#E8590C"));
             var viento = CargarOCrear<VientoDefinicion>($"{carpeta}/Viento_fuerte.asset", s =>
             {
@@ -39,7 +47,7 @@ namespace T2D.Herramientas
                 PropiedadesSerializadas.Campo(s, "alcance").intValue = 1;
                 PropiedadesSerializadas.Campo(s, "danioHidratacion").intValue = 10;
             });
-            return new ContenidoDePrueba(nivel, camara, new EventoDefinicionSO[] { ola, viento, vector });
+            return new ContenidoDePrueba(nivel, camara, catalogoLogros, new EventoDefinicionSO[] { ola, viento, vector });
         }
 
         private static T CargarOCrear<T>(string ruta, System.Action<SerializedObject> valoresIniciales) where T : ScriptableObject

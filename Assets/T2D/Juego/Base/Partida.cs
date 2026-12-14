@@ -90,6 +90,7 @@ namespace T2D.Juego
             EncuadrarCamara();
             AsegurarPartesDelSprint2();
             AsegurarMejoras();
+            AsegurarLogros();
             foreach (var parte in GetComponents<IParteDePartida>())
             {
                 parte.Inicializar(this);
@@ -122,6 +123,12 @@ namespace T2D.Juego
             Asegurar<EfectosDeRiegoYEventos>();
             Asegurar<BarraDeProgresoEventos>();
             Asegurar<AdaptadorAudioDePartida>();
+        }
+
+        private void AsegurarLogros()
+        {
+            Asegurar<GestorDeLogrosPartida>();
+            Asegurar<PanelDeLogros>();
         }
 
         private string BuscarReferenciaFaltante()
