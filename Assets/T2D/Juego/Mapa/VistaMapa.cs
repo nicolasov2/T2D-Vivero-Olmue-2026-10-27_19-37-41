@@ -13,6 +13,8 @@ namespace T2D.Juego
         private const float EscalaFlecha = 0.55f;
 
         private static readonly Color ColorFlecha = new Color(0.33f, 0.22f, 0.11f, 0.55f);
+        // Fase 6. The illustrated chevron already carries its cream and gold colors.
+        private static readonly Color ColorFlechaIlustrada = new Color(1f, 1f, 1f, 0.9f);
         private static readonly Color ColorEntrada = new Color(0.75f, 0.2f, 0.1f);
 
         private Partida _partida;
@@ -72,7 +74,7 @@ namespace T2D.Juego
             flecha.transform.position = origen;
             flecha.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direccion.y, direccion.x) * Mathf.Rad2Deg);
             flecha.transform.localScale = new Vector3(EscalaFlecha, EscalaFlecha, 1f);
-            flecha.color = ColorFlecha;
+            flecha.color = BibliotecaDeArte.Existe(BibliotecaDeArte.FlechaRuta) ? ColorFlechaIlustrada : ColorFlecha;
             flecha.gameObject.SetActive(true);
         }
 

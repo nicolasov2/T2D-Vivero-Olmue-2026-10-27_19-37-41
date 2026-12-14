@@ -1,3 +1,4 @@
+#nullable enable
 using T2D.Dominio;
 using UnityEngine;
 
@@ -17,7 +18,19 @@ namespace T2D.Juego
         [SerializeField, Min(0)] private int aguaPorRafaga = 2;
         [SerializeField, Min(0)] private int hidratacionPorRafaga = 15;
 
-        private DefinicionEstacion _definicion;
+        [Header("Arte (opcional)")]
+        [Tooltip("Base of the placed station. Empty: T2DArte/Camara_SBC, and the prefab sprite if that is missing too.")]
+        [SerializeField] private Sprite? spriteBase = null;
+        [Tooltip("Rotating head (lens) of the station. Empty: T2DArte/Camara_SBC_Cabeza, then the prefab lens.")]
+        [SerializeField] private Sprite? spriteCabeza = null;
+
+        private DefinicionEstacion? _definicion;
+
+        /// <summary>Fase 6. Base sprite of the station; null keeps the prefab sprite.</summary>
+        public Sprite? SpriteBase => spriteBase != null ? spriteBase : BibliotecaDeArte.ObtenerSprite(BibliotecaDeArte.CamaraBase);
+
+        /// <summary>Fase 6. Head (lens) sprite of the station; null keeps the prefab lens.</summary>
+        public Sprite? SpriteCabeza => spriteCabeza != null ? spriteCabeza : BibliotecaDeArte.ObtenerSprite(BibliotecaDeArte.CamaraCabeza);
 
         /// <summary>
         /// Domain definition. The same instance is returned every time so the selection can compare it;
