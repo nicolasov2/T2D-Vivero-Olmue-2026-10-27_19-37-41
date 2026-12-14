@@ -107,6 +107,9 @@ En cada fila, **T** es un test EditMode, en el archivo de tests de la UT. **M** 
 | 1688 · PA1–PA4 | T `PA1_`…`PA4_` · M: la ola naranja sale de la entrada y la barra del silo baja al llegar; edita `Ola_de_calor` en Play. |
 | 1688 · PA5 Pool | M: en *Hierarchy*, bajo `Partida` hay 30 `Evento` desde el inicio y no aumentan; la consola no avisa ampliación. |
 | 1689 · PA1–PA5 | T `PA1_`…`PA5_` · M: instala una cámara junto a la ruta; el panel baja la integridad hasta 0 y la cámara queda gris. |
+| 1811 · PA1, PA2 y PA5 | M: la barra sobre la cámara se acorta hacia la izquierda y pasa a rojo; el viento avanza con su disco azul de 3 casillas; el panel muestra la integridad. |
+| 1811 · PA3 | T `UT1811_PA3_…` · M: con integridad 0 la cámara queda gris y su panel dice "Fuera de servicio". |
+| 1811 · PA4 | T `UT1811_PA4_…` · M: con alcance -1 en `Viento_fuerte` la partida no parte y la consola dice que el alcance no puede ser negativo. Vuelve a dejarlo en 1. |
 | 1690 · PA1–PA5 | T `PA1_`…`PA5_` · M: los pasillos junto a la ruta se ponen cafés y su rótulo baja la hidratación, sin pasar de 0. |
 | 1691 · PA1–PA3 | T `PA1_`…`PA3_` en `PlantasTests` · M: el rótulo dice "Hidratación 100 % · 0 marchitos" y baja al pasar un vector; con daño 60 en `Vector_de_deshidratacion` los plantines quedan grises y caídos. |
 | 1691 · PA4 Interfaz | M: toca un pasillo con marchitos; se leen completos la especie, la hidratación promedio y los marchitos. |

@@ -77,6 +77,14 @@ namespace T2D.Juego
                 return;
             }
 
+            var errorDeEventos = TryGetComponent<GeneradorDeEventos>(out var generador) ? generador.BuscarError() : string.Empty;
+            if (errorDeEventos.Length > 0)
+            {
+                Debug.LogError($"[T2D] La partida no puede partir: {errorDeEventos}", generador);
+                enabled = false;
+                return;
+            }
+
             Nivel = resultado.Valor;
             Camara = Camera.main;
             EncuadrarCamara();
