@@ -43,6 +43,14 @@ namespace T2D.Juego
             _parlante = gameObject.AddComponent<AudioSource>();
             _parlante.playOnAwake = false;
             _pitido = CrearPitido();
+            SonidoActivo = !AudioListener.pause;
+        }
+
+        /// <summary>Updates alert audio state and synchronizes global audio playback.</summary>
+        public void EstablecerSonido(bool activo)
+        {
+            SonidoActivo = activo;
+            AudioListener.pause = !activo;
         }
 
         /// <summary>True while the label of the row must blink.</summary>
@@ -96,7 +104,7 @@ namespace T2D.Juego
             _zonas.Registrar(boton);
             if (GUI.Button(boton, SonidoActivo ? "Sonido sí" : "Sonido no", EstiloInterfaz.Boton))
             {
-                SonidoActivo = !SonidoActivo;
+                EstablecerSonido(!SonidoActivo);
             }
         }
 

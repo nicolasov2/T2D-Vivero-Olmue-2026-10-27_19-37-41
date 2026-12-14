@@ -116,6 +116,7 @@ namespace T2D.Juego
         // Registers post-Sprint 2 polish components without conflicting with AsegurarPartesDelSprint2().
         private void AsegurarMejoras()
         {
+            Asegurar<ControladorDeFlujo>();
         }
 
         private string BuscarReferenciaFaltante()

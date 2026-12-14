@@ -13,6 +13,7 @@ namespace T2D.Juego
         private Partida _partida;
         private ZonasDeInterfaz _zonas;
         private VistaMapa _mapa;
+        private ControladorDeFlujo _flujo;
 
         /// <summary>UT 1687 and 1766. Station touched last; shows its radius and its panel.</summary>
         public Estacion EstacionSeleccionada { get; private set; }
@@ -26,6 +27,7 @@ namespace T2D.Juego
             _partida = partida;
             _zonas = GetComponent<ZonasDeInterfaz>();
             _mapa = GetComponent<VistaMapa>();
+            TryGetComponent(out _flujo);
             partida.Nivel.Estado.Cambio += AlCambiarFase;
         }
 
@@ -67,9 +69,15 @@ namespace T2D.Juego
                 return;
             }
 
+            if (_flujo != null && _flujo.EstaEnMenuDePausa)
+            {
+                return;
+            }
+
             if (LectorDePuntero.SePresionoEscapeEsteFrame())
             {
-                if (_partida.Selector.Estado is not SinSeleccion)
+                // When ControladorDeFlujo is present it owns Escape to avoid opening pause on the same frame as cancelling selection.
+                if (_flujo == null && _partida.Selector.Estado is not SinSeleccion)
                 {
                     LimpiarSeleccion();
                 }

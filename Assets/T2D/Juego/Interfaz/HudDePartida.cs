@@ -30,6 +30,7 @@ namespace T2D.Juego
         private bool _tieneGenerador;
         private VistaMicroaspersor _microaspersor;
         private VistaMapa _mapa;
+        private ControladorDeFlujo _flujo;
 
         /// <inheritdoc />
         public void Inicializar(Partida partida)
@@ -38,6 +39,7 @@ namespace T2D.Juego
             _zonas = GetComponent<ZonasDeInterfaz>();
             _tieneGenerador = TryGetComponent(out _generador);
             TryGetComponent(out _microaspersor);
+            TryGetComponent(out _flujo);
             _mapa = GetComponent<VistaMapa>();
             partida.Nivel.Construccion.EstacionColocada += AlColocar;
             partida.Nivel.Construccion.EstacionDesmantelada += AlDesmantelar;
@@ -109,7 +111,9 @@ namespace T2D.Juego
         {
             var panel = new Rect(EstiloInterfaz.AnchoVirtual - MargenLateral - AnchoColumna, AltoBarra + SeparacionPaneles, AnchoColumna, ControlDeVelocidad.Alto);
             _zonas.Registrar(panel);
-            var enCurso = _partida.Nivel != null && _partida.Nivel.Estado.Fase == FasePartida.EnCurso;
+            var enCurso = _partida.Nivel != null
+                && _partida.Nivel.Estado.Fase == FasePartida.EnCurso
+                && (_flujo == null || !_flujo.EstaEnMenuDePausa);
             _velocidad.Dibujar(panel, enCurso);
         }
 
