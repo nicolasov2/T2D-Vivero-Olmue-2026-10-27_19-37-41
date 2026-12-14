@@ -78,7 +78,7 @@ namespace T2D.Juego
                 return;
             }
 
-            if (_evento.Avanzar(Time.deltaTime, _nivel) != AvanceEvento.LlegoAlSilo)
+            if (_evento.Avanzar(Time.deltaTime, _nivel) == AvanceEvento.EnCamino)
             {
                 return;
             }
@@ -89,9 +89,25 @@ namespace T2D.Juego
         private void Terminar()
         {
             var alTerminar = _alTerminar;
-            _evento = null;
+            if (alTerminar == null)
+            {
+                return;
+            }
+
+            var evento = _evento;
             _alTerminar = null;
-            alTerminar(this);
+            try
+            {
+                // Keep _evento readable during the callback so GeneradorDeEventos can inspect Neutralizado.
+                alTerminar(this);
+            }
+            finally
+            {
+                if (ReferenceEquals(_evento, evento))
+                {
+                    _evento = null;
+                }
+            }
         }
 
         private void OnGUI()

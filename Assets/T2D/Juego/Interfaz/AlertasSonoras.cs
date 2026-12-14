@@ -54,7 +54,10 @@ namespace T2D.Juego
 
         private void Update()
         {
-            if (_partida == null)
+            if (_partida == null
+                || _partida.Nivel == null
+                || _partida.Nivel.Estado.Fase != FasePartida.EnCurso
+                || Time.timeScale <= 0f)
             {
                 return;
             }

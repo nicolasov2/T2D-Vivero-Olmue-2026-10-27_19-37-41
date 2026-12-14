@@ -26,6 +26,15 @@ namespace T2D.Juego
             _partida = partida;
             _zonas = GetComponent<ZonasDeInterfaz>();
             _mapa = GetComponent<VistaMapa>();
+            partida.Nivel.Estado.Cambio += AlCambiarFase;
+        }
+
+        private void OnDestroy()
+        {
+            if (_partida != null && _partida.Nivel != null)
+            {
+                _partida.Nivel.Estado.Cambio -= AlCambiarFase;
+            }
         }
 
         /// <summary>Clears every selection, including the preview.</summary>
@@ -39,10 +48,22 @@ namespace T2D.Juego
         /// <summary>UT 1687. Called by the build panel: choosing a station hides the station panel.</summary>
         public void OlvidarEstacionSeleccionada() => EstacionSeleccionada = null;
 
+        private void AlCambiarFase(FasePartida _) => LimpiarSeleccion();
+
         private void Update()
         {
-            if (_partida == null)
+            if (_partida == null || _partida.Nivel == null)
             {
+                return;
+            }
+
+            if (_partida.Nivel.Estado.Fase != FasePartida.EnCurso)
+            {
+                if (EstacionSeleccionada != null || PasilloSeleccionado != null || _partida.Selector.Estado is not SinSeleccion)
+                {
+                    LimpiarSeleccion();
+                }
+
                 return;
             }
 
