@@ -6,7 +6,7 @@ using UnityEngine;
 namespace T2D.Juego
 {
     /// <summary>
-    /// Sprites drawn in code when the match starts: a seedling per species (1686) and the route
+    /// Sprites drawn in code when the match starts: a seedling per species (1686), a wilted one (1691) and the route
     /// arrow (1680). No image assets are added to the repository. Each sprite is drawn once.
     /// </summary>
     public static class SpritesProcedurales
@@ -15,16 +15,20 @@ namespace T2D.Juego
         private const float PixelesPorUnidad = 64f;
         private const float Suavidad = 0.08f;
         private const float GradosHojaLateral = 35f;
+        private const float GradosHojaCaida = 55f;
 
         private static readonly Color Bolsa = new Color(0.23f, 0.18f, 0.16f);
         private static readonly Color Tallo = new Color(0.36f, 0.5f, 0.18f);
         private static readonly Color HojaPalto = new Color(0.18f, 0.42f, 0.18f);
         private static readonly Color HojaCitrico = new Color(0.3f, 0.6f, 0.23f);
         private static readonly Color Fruto = new Color(0.95f, 0.6f, 0.18f);
+        private static readonly Color BolsaMarchita = new Color(0.3f, 0.3f, 0.3f);
+        private static readonly Color HojaMarchita = new Color(0.55f, 0.55f, 0.53f);
         private static readonly Color Transparente = new Color(0f, 0f, 0f, 0f);
 
         private static readonly Dictionary<Especie, Sprite> Plantines = new Dictionary<Especie, Sprite>();
         private static Sprite _flecha;
+        private static Sprite _plantinMarchito;
 
         /// <summary>Seedling in its nursery bag: wide dark leaves for avocado, round leaves and fruit for citrus.</summary>
         public static Sprite Plantin(Especie especie)
@@ -37,6 +41,17 @@ namespace T2D.Juego
             var sprite = Crear($"Plantin_{especie}", especie == Especie.Palto ? (Func<float, float, Color>)PixelDePalto : PixelDeCitrico);
             Plantines[especie] = sprite;
             return sprite;
+        }
+
+        /// <summary>UT 1691. Grey seedling with its leaves hanging, the same for every species.</summary>
+        public static Sprite PlantinMarchito()
+        {
+            if (_plantinMarchito == null)
+            {
+                _plantinMarchito = Crear("Plantin_marchito", PixelDeMarchito);
+            }
+
+            return _plantinMarchito;
         }
 
         /// <summary>White arrow pointing right, tinted and rotated by the route view.</summary>
@@ -87,6 +102,15 @@ namespace T2D.Juego
             color = Sobre(color, HojaCitrico, Elipse(u, v, 0.5f, 0.75f, 0.13f, 0.12f, 0f));
             color = Sobre(color, Fruto, Elipse(u, v, 0.42f, 0.66f, 0.05f, 0.05f, 0f));
             return Sobre(color, Fruto, Elipse(u, v, 0.6f, 0.74f, 0.05f, 0.05f, 0f));
+        }
+
+        private static Color PixelDeMarchito(float u, float v)
+        {
+            var color = Sobre(Transparente, BolsaMarchita, Rectangulo(u, v, 0.36f, 0.08f, 0.64f, 0.3f));
+            color = Sobre(color, HojaMarchita, Rectangulo(u, v, 0.48f, 0.28f, 0.52f, 0.52f));
+            color = Sobre(color, HojaMarchita, Elipse(u, v, 0.37f, 0.42f, 0.17f, 0.06f, GradosHojaCaida));
+            color = Sobre(color, HojaMarchita, Elipse(u, v, 0.63f, 0.42f, 0.17f, 0.06f, -GradosHojaCaida));
+            return Sobre(color, HojaMarchita, Elipse(u, v, 0.57f, 0.5f, 0.11f, 0.05f, -GradosHojaLateral));
         }
 
         private static Color BolsaYTallo(float u, float v)
