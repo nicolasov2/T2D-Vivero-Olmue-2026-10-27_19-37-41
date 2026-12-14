@@ -16,8 +16,8 @@ MonoBehaviour:
   costoAgua: 60
   costoEnergia: 40
   radioCobertura: 2
-  integridadMaxima: 3
+  integridadMaxima: 6
   potenciaRiego: 1
-  recargaRiegoSegundos: 1.5
+  recargaRiegoSegundos: 1.2
   aguaPorRafaga: 2
   hidratacionPorRafaga: 15

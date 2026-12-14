@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: T2D.Juego::T2D.Juego.DeshidratacionDefinicion
   nombre: "Vector de deshidrataci\xF3n"
   velocidad: 1.5
-  danioAlSilo: 5
+  danioAlSilo: 12
   intensidad: 3
   color: {r: 0.7882353, g: 0.63529414, b: 0.15294118, a: 1}
+  recompensaAgua: 20
+  recompensaEnergia: 15
   alcance: 1
   danioHidratacion: 10
