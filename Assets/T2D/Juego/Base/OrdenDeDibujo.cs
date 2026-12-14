@@ -3,8 +3,20 @@ namespace T2D.Juego
     /// <summary>Sorting orders shared by every sprite, from back to front.</summary>
     public static class OrdenDeDibujo
     {
+        /// <summary>Fase 6. Wooden frame around the board, behind the tilemap; its lath and posts use the next two orders.</summary>
+        public const int MarcoTablero = -3;
+
+        /// <summary>Fase 6. Dry dust over a planter bed, between its tile and its seedling.</summary>
+        public const int CostraSustrato = 1;
+
         /// <summary>Seedlings drawn on their row (1686).</summary>
         public const int Plantin = 2;
+
+        /// <summary>Fase 6. Water shimmer or low-water alarm pulse over the silo.</summary>
+        public const int IndicadorSilo = 7;
+
+        /// <summary>Fase 6. Drifting sunlight motes, below stations and events.</summary>
+        public const int Ambiente = 9;
 
         /// <summary>Active camera coverage behind the seedlings (1752).</summary>
         public const int Cobertura = 1;
@@ -35,6 +47,12 @@ namespace T2D.Juego
 
         /// <summary>Fill of the integrity bar above a station (1689).</summary>
         public const int BarraRelleno = 16;
+
+        /// <summary>Fase 6. Embers, wind streaks and dust left behind by stress events.</summary>
+        public const int EstelaEvento = 17;
+
+        /// <summary>Fase 6. Glow ring that pulses around a heat wave.</summary>
+        public const int HaloEvento = 18;
 
         /// <summary>Reach of a stress event around it (1688, 1689, 1690).</summary>
         public const int Alcance = 19;

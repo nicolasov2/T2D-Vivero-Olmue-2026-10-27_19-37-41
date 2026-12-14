@@ -4,7 +4,10 @@ using UnityEngine;
 
 namespace T2D.Juego
 {
-    /// <summary>UT 1687 (and 1766). Creates the visual of each placed station and removes it when dismantled.</summary>
+    /// <summary>
+    /// UT 1687 (and 1766). Creates the visual of each placed station and removes it when dismantled.
+    /// Fase 6: forwards each irrigation burst to the station that fired it, for its recoil animation.
+    /// </summary>
     [RequireComponent(typeof(Partida))]
     public sealed class ControladorDeConstruccion : MonoBehaviour, IParteDePartida
     {
@@ -13,6 +16,7 @@ namespace T2D.Juego
         private readonly Dictionary<Estacion, VistaEstacion> _vistas = new Dictionary<Estacion, VistaEstacion>();
         private ServicioDeConstruccion _construccion;
         private VistaMapa _mapa;
+        private VistaMicroaspersor _microaspersor;
 
         /// <inheritdoc />
         public void Inicializar(Partida partida)
@@ -27,6 +31,19 @@ namespace T2D.Juego
             _construccion = partida.Nivel.Construccion;
             _construccion.EstacionColocada += CrearVista;
             _construccion.EstacionDesmantelada += QuitarVista;
+            if (TryGetComponent(out _microaspersor))
+            {
+                _microaspersor.RafagaLanzada += AnimarRafaga;
+            }
+        }
+
+        // Fase 6. The station that fired the burst kicks its head.
+        private void AnimarRafaga(RafagaDeRiego rafaga)
+        {
+            if (_vistas.TryGetValue(rafaga.Estacion, out var vista) && vista != null)
+            {
+                vista.AnimarRafaga();
+            }
         }
 
         private void CrearVista(Estacion estacion)
@@ -47,6 +64,11 @@ namespace T2D.Juego
 
         private void OnDestroy()
         {
+            if (_microaspersor != null)
+            {
+                _microaspersor.RafagaLanzada -= AnimarRafaga;
+            }
+
             if (_construccion == null)
             {
                 return;

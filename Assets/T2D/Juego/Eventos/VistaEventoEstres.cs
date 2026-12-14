@@ -7,6 +7,7 @@ namespace T2D.Juego
     /// <summary>
     /// UT 1688. Pooled visual of a stress event: advances the domain event every frame and returns to
     /// the pool when it reaches the silo. A faint disc shows the reach of its effect (1689, 1690).
+    /// Fase 6: <see cref="AnimacionDeEvento"/> draws its illustration with per-kind motion and trail.
     /// </summary>
     [RequireComponent(typeof(SeguidorDeRuta), typeof(SpriteRenderer))]
     public sealed class VistaEventoEstres : MonoBehaviour
@@ -20,6 +21,7 @@ namespace T2D.Juego
         private EventoEstres _evento;
         private Action<VistaEventoEstres> _alTerminar;
         private SpriteRenderer _alcance;
+        private AnimacionDeEvento _animacion;
         private GUIStyle _estiloIntensidad;
 
         /// <summary>Domain event bound to this pooled view, or null while it is available.</summary>
@@ -37,10 +39,15 @@ namespace T2D.Juego
             }
 
             _alcance = FabricaDeSprites.Crear(transform, partida.MaterialSprites, "Alcance", partida.SpriteCirculo, OrdenDeDibujo.Alcance);
+            _animacion = gameObject.AddComponent<AnimacionDeEvento>();
+            _animacion.Configurar(partida, GetComponent<SpriteRenderer>());
         }
 
-        /// <summary>Starts a new walk; <paramref name="alTerminar"/> receives this view when it arrives.</summary>
-        public void Iniciar(EventoEstres evento, Color color, Action<VistaEventoEstres> alTerminar)
+        /// <summary>
+        /// Starts a new walk; <paramref name="alTerminar"/> receives this view when it arrives. Without an
+        /// <paramref name="ilustracion"/> the prefab disc is tinted with <paramref name="color"/>.
+        /// </summary>
+        public void Iniciar(EventoEstres evento, Color color, Sprite ilustracion, Action<VistaEventoEstres> alTerminar)
         {
             _evento = evento;
             _alTerminar = alTerminar;
@@ -48,6 +55,7 @@ namespace T2D.Juego
             GetComponent<SpriteRenderer>().color = color;
             MostrarAlcance(evento.Definicion.Efecto.Alcance, color);
             GetComponent<SeguidorDeRuta>().Seguir(evento.Recorrido, _mapa);
+            _animacion.Iniciar(BibliotecaDeArte.EstiloDe(evento.Definicion.Efecto), ilustracion, color);
         }
 
         // The effect reaches every cell within Alcance (Chebyshev distance), so the disc spans
