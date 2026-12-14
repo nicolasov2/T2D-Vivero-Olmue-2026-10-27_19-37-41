@@ -89,6 +89,7 @@ namespace T2D.Juego
             Camara = Camera.main;
             EncuadrarCamara();
             AsegurarPartesDelSprint2();
+            AsegurarMejoras();
             foreach (var parte in GetComponents<IParteDePartida>())
             {
                 parte.Inicializar(this);
@@ -110,6 +111,11 @@ namespace T2D.Juego
             {
                 gameObject.AddComponent<T>();
             }
+        }
+
+        // Registers post-Sprint 2 polish components without conflicting with AsegurarPartesDelSprint2().
+        private void AsegurarMejoras()
+        {
         }
 
         private string BuscarReferenciaFaltante()
