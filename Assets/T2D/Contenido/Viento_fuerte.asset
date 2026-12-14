@@ -15,6 +15,7 @@ MonoBehaviour:
   nombre: Viento fuerte
   velocidad: 3
   danioAlSilo: 5
+  intensidad: 3
   color: {r: 0.24313726, g: 0.43137255, b: 0.61960787, a: 1}
   alcance: 1
   danioAEstaciones: 1

@@ -17,7 +17,7 @@ El proyecto ya está en el repositorio del equipo (UT 1762), con la escena y los
 2. En Unity Hub: *Añadir → Añadir proyecto desde el disco* y elige la carpeta clonada. Si no tienes la `6000.3.27f1`, Unity Hub ofrece instalarla.
 3. Abre el proyecto y espera a que compile. La consola no debe mostrar errores.
 4. Abre la escena `Assets/T2D/Escenas/Nivel_Olmue` y presiona **Play**.
-5. Abre *Window → General → Test Runner → EditMode → Run All*. Deben pasar los 81 tests.
+5. Abre *Window → General → Test Runner → EditMode → Run All*. Deben pasar todos los tests EditMode.
 
 No ejecutes **T2D → Crear escena de prueba** salvo que la escena se rompa: regenera `Assets/T2D/Generado` con identificadores nuevos y eso choca en Git con el trabajo de los demás.
 
@@ -28,8 +28,10 @@ No ejecutes **T2D → Crear escena de prueba** salvo que la escena se rompa: reg
 | Tocar una casilla | Queda marcada en amarillo (1787). |
 | Elegir *Cámara SBC* en el panel inferior | Aparece la previsualización: verde si se puede construir, roja si no, con el motivo escrito (1678). |
 | Tocar una casilla con la cámara elegida y luego **Confirmar** | Se instala la cámara y se descuentan los créditos (1687). **Cancelar** no cobra nada (1787). |
-| Tocar una cámara instalada | Muestra su radio (1687), su integridad (1689) y el botón **Desmantelar** con el reembolso (1766). |
+| Tocar una cámara instalada | Muestra su radio (1687), su integridad (1689), el área que monitorea (1752) y el botón **Desmantelar** con el reembolso (1766). |
 | Tocar un pasillo de plantines | Rótulo con la especie, los plantines y la hidratación (1686, 1690). |
+| **Escape** o tocar fuera del mapa | Cancela la selección de construcción sin instalar ni cobrar (1810). |
+| Riego automático de precisión | Las cámaras operativas riegan focos cubiertos cada 1,5 s: gastan 2 de agua y recuperan hasta 15 %; también reducen la intensidad de eventos y cuentan los neutralizados (1751). |
 
 Cada 4 segundos aparece un evento, en este orden: ola de calor (naranja), viento fuerte (azul) y vector de deshidratación (amarillo).
 
@@ -47,8 +49,10 @@ Los paneles laterales caben junto al mapa con la vista Game en 16:9 o más ancha
 
 | Elemento | UT | Qué muestra |
 |---|---|---|
-| Plantín en cada casilla de pasillo | 1686 | Palto con hojas anchas, cítrico con hojas redondas y frutos. Se ponen café al secarse. |
+| Plantín en cada casilla de pasillo | 1686, 1691 | Palto con hojas anchas, cítrico con hojas redondas y frutos. Se ponen café al secarse y quedan grises y caídos en 0 %. |
 | Rótulo sobre cada pasillo | 1690 | Hidratación en %. En rojo con "Seco" desde 30 % hacia abajo. |
+| Cobertura de cámaras y mapa térmico | 1752 | Solo las cámaras operativas cubren; el plantín pasa de verde a rojo según su estrés y los focos con hidratación de 30 % o menos muestran "!". |
+| Microaspersión y eventos neutralizados | 1751 | Gotas azules aparecen en las casillas afectadas; cada evento muestra su intensidad restante y el HUD cuenta los neutralizados. |
 | Disco alrededor de un evento | 1689, 1690 | Hasta dónde llega su efecto. La ola de calor no tiene, porque solo afecta al silo. |
 | Barra sobre cada cámara | 1689 | Integridad, de verde a rojo. |
 | Marco rojo y flechas | 1680 | Entrada de cada ruta y dirección hacia el silo. |
@@ -103,11 +107,19 @@ En cada fila, **T** es un test EditMode, en el archivo de tests de la UT. **M** 
 | 1687 · PA2–PA4 Instalar, cobrar, ocupar | T · M: con Confirmar aparece la cámara; el HUD baja 60/40; intenta otra vez en esa casilla y sale "La casilla ya está ocupada". |
 | 1687 · PA5 Radio | T · M: tocar la cámara muestra el círculo azul. |
 | 1787 · PA1–PA4 | T `PA1_`…`PA4_` · M: marco amarillo, previsualización con botones, Cancelar no cobra, Confirmar instala. |
+| 1810 · Continuación de selección | T `UT1810_` · M: Confirmar solo se habilita con una casilla válida; Escape o tocar fuera del mapa cancela; cambiar estación conserva la casilla. |
 | 1766 · PA1–PA4 | T `PA1_`…`PA4_` · M: el panel dice "Recuperas: 30 agua · 20 energía", la cámara desaparece, el HUD suma y la casilla vuelve a ser válida. |
 | 1688 · PA1–PA4 | T `PA1_`…`PA4_` · M: la ola naranja sale de la entrada y la barra del silo baja al llegar; edita `Ola_de_calor` en Play. |
 | 1688 · PA5 Pool | M: en *Hierarchy*, bajo `Partida` hay 30 `Evento` desde el inicio y no aumentan; la consola no avisa ampliación. |
 | 1689 · PA1–PA5 | T `PA1_`…`PA5_` · M: instala una cámara junto a la ruta; el panel baja la integridad hasta 0 y la cámara queda gris. |
+| 1811 · PA1, PA2 y PA5 | M: la barra sobre la cámara se acorta hacia la izquierda y pasa a rojo; el viento avanza con su disco azul de 3 casillas; el panel muestra la integridad. |
+| 1811 · PA3 | T `UT1811_PA3_…` · M: con integridad 0 la cámara queda gris y su panel dice "Fuera de servicio". |
+| 1811 · PA4 | T `UT1811_PA4_…` · M: con alcance -1 en `Viento_fuerte` la partida no parte y la consola dice que el alcance no puede ser negativo. Vuelve a dejarlo en 1. |
 | 1690 · PA1–PA5 | T `PA1_`…`PA5_` · M: los pasillos junto a la ruta se ponen cafés y su rótulo baja la hidratación, sin pasar de 0. |
+| 1691 · PA1–PA3 | T `PA1_`…`PA3_` en `PlantasTests` · M: el rótulo dice "Hidratación 100 % · 0 marchitos" y baja al pasar un vector; con daño 60 en `Vector_de_deshidratacion` los plantines quedan grises y caídos. |
+| 1752 · PA2–PA4 | T `PA2_`…`PA4_` en `FocosCriticosTests` · M: instala cámaras y comprueba el degradado verde-rojo, el aviso "!" desde 30 % y que una cámara fuera de servicio no detecta. |
+| 1751 · PA1–PA4 | T `PA1_`…`PA4_` en `RiegoDePrecisionTests` · M: espera la recarga, verifica gasto de agua, hidratación, reducción de intensidad, neutralización sin daño al silo y contador. |
+| 1691 · PA4 Interfaz | M: toca un pasillo con marchitos; se leen completos la especie, la hidratación promedio y los marchitos. |
 
 ## Flujo en Worki para cada UT
 

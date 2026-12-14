@@ -130,6 +130,7 @@ namespace T2D.Herramientas
             objeto.AddComponent<HudDePartida>();
             objeto.AddComponent<MensajeDeRechazo>();
             objeto.AddComponent<VistaPasillos>();
+            objeto.AddComponent<VistaCobertura>();
             objeto.AddComponent<RotuloDePasillo>();
             objeto.AddComponent<ControladorDeConstruccion>();
             objeto.AddComponent<PanelDeConstruccion>();
@@ -139,6 +140,7 @@ namespace T2D.Herramientas
             objeto.AddComponent<VistaRadioCobertura>();
             objeto.AddComponent<PanelDeEstacion>();
             objeto.AddComponent<GeneradorDeEventos>();
+            objeto.AddComponent<VistaMicroaspersor>();
             objeto.AddComponent<DibujoDeRuta>();
             PropiedadesSerializadas.Editar(partida, serializado =>
             {

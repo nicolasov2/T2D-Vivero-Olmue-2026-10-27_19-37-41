@@ -6,7 +6,7 @@ using UnityEngine;
 namespace T2D.Juego
 {
     /// <summary>
-    /// Sprites drawn in code when the match starts: a seedling per species (1686) and the route
+    /// Sprites drawn in code when the match starts: a seedling per species (1686), a wilted one (1691) and the route
     /// arrow (1680). No image assets are added to the repository. Each sprite is drawn once.
     /// </summary>
     public static class SpritesProcedurales
@@ -15,16 +15,21 @@ namespace T2D.Juego
         private const float PixelesPorUnidad = 64f;
         private const float Suavidad = 0.08f;
         private const float GradosHojaLateral = 35f;
+        private const float GradosHojaCaida = 55f;
 
         private static readonly Color Bolsa = new Color(0.23f, 0.18f, 0.16f);
         private static readonly Color Tallo = new Color(0.36f, 0.5f, 0.18f);
         private static readonly Color HojaPalto = new Color(0.18f, 0.42f, 0.18f);
         private static readonly Color HojaCitrico = new Color(0.3f, 0.6f, 0.23f);
         private static readonly Color Fruto = new Color(0.95f, 0.6f, 0.18f);
+        private static readonly Color BolsaMarchita = new Color(0.3f, 0.3f, 0.3f);
+        private static readonly Color HojaMarchita = new Color(0.55f, 0.55f, 0.53f);
         private static readonly Color Transparente = new Color(0f, 0f, 0f, 0f);
 
         private static readonly Dictionary<Especie, Sprite> Plantines = new Dictionary<Especie, Sprite>();
         private static Sprite _flecha;
+        private static Sprite _plantinMarchito;
+        private static Sprite _gota;
 
         /// <summary>Seedling in its nursery bag: wide dark leaves for avocado, round leaves and fruit for citrus.</summary>
         public static Sprite Plantin(Especie especie)
@@ -39,6 +44,17 @@ namespace T2D.Juego
             return sprite;
         }
 
+        /// <summary>UT 1691. Grey seedling with its leaves hanging, the same for every species.</summary>
+        public static Sprite PlantinMarchito()
+        {
+            if (_plantinMarchito == null)
+            {
+                _plantinMarchito = Crear("Plantin_marchito", PixelDeMarchito);
+            }
+
+            return _plantinMarchito;
+        }
+
         /// <summary>White arrow pointing right, tinted and rotated by the route view.</summary>
         public static Sprite Flecha()
         {
@@ -48,6 +64,17 @@ namespace T2D.Juego
             }
 
             return _flecha;
+        }
+
+        /// <summary>UT 1751. Small blue-tinted teardrop used by the pooled irrigation effects.</summary>
+        public static Sprite Gota()
+        {
+            if (_gota == null)
+            {
+                _gota = Crear("Gota_de_riego", PixelDeGota);
+            }
+
+            return _gota;
         }
 
         private static Sprite Crear(string nombre, Func<float, float, Color> pixel)
@@ -89,6 +116,15 @@ namespace T2D.Juego
             return Sobre(color, Fruto, Elipse(u, v, 0.6f, 0.74f, 0.05f, 0.05f, 0f));
         }
 
+        private static Color PixelDeMarchito(float u, float v)
+        {
+            var color = Sobre(Transparente, BolsaMarchita, Rectangulo(u, v, 0.36f, 0.08f, 0.64f, 0.3f));
+            color = Sobre(color, HojaMarchita, Rectangulo(u, v, 0.48f, 0.28f, 0.52f, 0.52f));
+            color = Sobre(color, HojaMarchita, Elipse(u, v, 0.37f, 0.42f, 0.17f, 0.06f, GradosHojaCaida));
+            color = Sobre(color, HojaMarchita, Elipse(u, v, 0.63f, 0.42f, 0.17f, 0.06f, -GradosHojaCaida));
+            return Sobre(color, HojaMarchita, Elipse(u, v, 0.57f, 0.5f, 0.11f, 0.05f, -GradosHojaLateral));
+        }
+
         private static Color BolsaYTallo(float u, float v)
         {
             var color = Sobre(Transparente, Bolsa, Rectangulo(u, v, 0.36f, 0.08f, 0.64f, 0.3f));
@@ -102,6 +138,15 @@ namespace T2D.Juego
             var mitad = Mathf.Abs(v - 0.5f);
             var limite = 0.25f * (0.78f - u) / 0.48f;
             var dentro = u >= 0.3f && u <= 0.78f && mitad <= limite;
+            return dentro ? Color.white : Transparente;
+        }
+
+        private static Color PixelDeGota(float u, float v)
+        {
+            var dx = Mathf.Abs(u - 0.5f);
+            var dentro = v >= 0.46f
+                ? dx <= (0.82f - v) * 0.72f
+                : ((dx / 0.36f) * (dx / 0.36f)) + (((v - 0.36f) / 0.36f) * ((v - 0.36f) / 0.36f)) <= 1f;
             return dentro ? Color.white : Transparente;
         }
 

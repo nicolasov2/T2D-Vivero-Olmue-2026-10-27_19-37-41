@@ -7,8 +7,8 @@ using UnityEngine.Tilemaps;
 namespace T2D.Juego
 {
     /// <summary>
-    /// UT 1686 and 1690. Draws a seedling on every cell of each row and tints the row and its
-    /// seedlings from healthy to dry brown as its hydration drops.
+    /// UT 1686, 1690 and 1691. Draws a seedling on every cell of each row and tints the seedling and
+    /// its cell from healthy to dry brown as its hydration drops. At 0 it is drawn grey and wilted.
     /// </summary>
     [RequireComponent(typeof(Partida))]
     public sealed class VistaPasillos : MonoBehaviour, IParteDePartida
@@ -19,7 +19,7 @@ namespace T2D.Juego
         [SerializeField] private Color colorPlantinSeco = new Color(0.55f, 0.4f, 0.22f);
 
         private readonly List<(Hidratacion hidratacion, Action alCambiar)> _suscripciones = new List<(Hidratacion, Action)>();
-        private readonly Dictionary<PasilloDePlantines, List<SpriteRenderer>> _plantines = new Dictionary<PasilloDePlantines, List<SpriteRenderer>>();
+        private readonly Dictionary<Plantin, SpriteRenderer> _dibujos = new Dictionary<Plantin, SpriteRenderer>();
         private Partida _partida;
 
         /// <inheritdoc />
@@ -28,49 +28,55 @@ namespace T2D.Juego
             _partida = partida;
             foreach (var pasillo in partida.Nivel.Pasillos.Pasillos)
             {
-                _plantines[pasillo] = CrearPlantines(pasillo);
-                var actual = pasillo;
-                Action alCambiar = () => Colorear(actual);
-                pasillo.Hidratacion.Cambio += alCambiar;
-                _suscripciones.Add((pasillo.Hidratacion, alCambiar));
+                foreach (var plantin in pasillo.Plantines)
+                {
+                    var dibujo = CrearDibujo(plantin);
+                    _dibujos.Add(plantin, dibujo);
+                    Action alCambiar = () => Actualizar(plantin);
+                    plantin.Hidratacion.Cambio += alCambiar;
+                    _suscripciones.Add((plantin.Hidratacion, alCambiar));
+                }
             }
         }
 
-        private List<SpriteRenderer> CrearPlantines(PasilloDePlantines pasillo)
+        private SpriteRenderer CrearDibujo(Plantin plantin)
         {
             // Built from the grid directly: VistaMapa may start after this component.
             var alto = _partida.Nivel.Cuadricula.Alto;
-            var sprite = SpritesProcedurales.Plantin(pasillo.Especie);
-            var plantines = new List<SpriteRenderer>(pasillo.CantidadDePlantines);
-            foreach (var casilla in pasillo.Casillas)
-            {
-                var plantin = FabricaDeSprites.Crear(_partida, $"Plantín {casilla}", sprite, OrdenDeDibujo.Plantin);
-                plantin.transform.position = _partida.Grid.GetCellCenterWorld(Coordenadas.ACelda(casilla, alto));
-                plantin.transform.localScale = new Vector3(EscalaPlantin, EscalaPlantin, 1f);
-                plantin.gameObject.SetActive(true);
-                plantines.Add(plantin);
-            }
-
-            return plantines;
+            var sprite = SpritesProcedurales.Plantin(plantin.Especie);
+            var dibujo = FabricaDeSprites.Crear(_partida, $"Plantín {plantin.Posicion}", sprite, OrdenDeDibujo.Plantin);
+            dibujo.transform.position = _partida.Grid.GetCellCenterWorld(Coordenadas.ACelda(plantin.Posicion, alto));
+            dibujo.transform.localScale = new Vector3(EscalaPlantin, EscalaPlantin, 1f);
+            dibujo.gameObject.SetActive(true);
+            return dibujo;
         }
 
-        private void Colorear(PasilloDePlantines pasillo)
+        private void Actualizar(Plantin plantin)
         {
-            var fraccion = pasillo.Hidratacion.Fraccion;
-            var color = Color.Lerp(colorSeco, ColorDeEspecie(pasillo.Especie), fraccion);
-            var mapa = GetComponent<VistaMapa>();
-            foreach (var casilla in pasillo.Casillas)
-            {
-                var celda = mapa.ACelda(casilla);
-                _partida.Tilemap.SetTileFlags(celda, TileFlags.None);
-                _partida.Tilemap.SetColor(celda, color);
-            }
+            var fraccion = plantin.Hidratacion.Fraccion;
+            var celda = GetComponent<VistaMapa>().ACelda(plantin.Posicion);
+            _partida.Tilemap.SetTileFlags(celda, TileFlags.None);
+            _partida.Tilemap.SetColor(celda, Color.Lerp(colorSeco, ColorDeEspecie(plantin.Especie), fraccion));
 
-            var colorPlantin = Color.Lerp(colorPlantinSeco, Color.white, fraccion);
-            foreach (var plantin in _plantines[pasillo])
-            {
-                plantin.color = colorPlantin;
-            }
+            RestaurarColorNatural(plantin);
+        }
+
+        /// <summary>UT 1752. Applies the camera heatmap colour to a seedling sprite.</summary>
+        public void AplicarColorEstres(Plantin plantin, Color color)
+        {
+            var dibujo = _dibujos[plantin];
+            // Keep the wilted shape while allowing the stress map to tint it red.
+            dibujo.sprite = plantin.EstaMarchito ? SpritesProcedurales.PlantinMarchito() : SpritesProcedurales.Plantin(plantin.Especie);
+            dibujo.color = color;
+        }
+
+        /// <summary>Restores the hydration tint when a seedling is outside every camera's coverage.</summary>
+        public void RestaurarColorNatural(Plantin plantin)
+        {
+            var dibujo = _dibujos[plantin];
+            var fraccion = plantin.Hidratacion.Fraccion;
+            dibujo.sprite = plantin.EstaMarchito ? SpritesProcedurales.PlantinMarchito() : SpritesProcedurales.Plantin(plantin.Especie);
+            dibujo.color = plantin.EstaMarchito ? Color.white : Color.Lerp(colorPlantinSeco, Color.white, fraccion);
         }
 
         // Tilemap.SetColor replaces the tile tint instead of multiplying it, so the healthy end of

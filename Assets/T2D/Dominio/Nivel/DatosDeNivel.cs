@@ -28,6 +28,9 @@ namespace T2D.Dominio
         /// <summary>Credits the player starts with.</summary>
         public Costo CreditosIniciales { get; set; }
 
+        /// <summary>UT 1755. Stress events the level brings before the match can be won.</summary>
+        public int TotalDeEventos { get; set; }
+
         /// <summary>UT 1680. Points of each route, from the entrance to the silo.</summary>
         public IReadOnlyList<IReadOnlyList<Posicion>> Rutas { get; set; } = Array.Empty<IReadOnlyList<Posicion>>();
 

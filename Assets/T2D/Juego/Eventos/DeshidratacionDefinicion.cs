@@ -7,8 +7,15 @@ namespace T2D.Juego
     [CreateAssetMenu(menuName = "T2D/Eventos/Deshidratación", fileName = "Vector_de_deshidratacion")]
     public sealed class DeshidratacionDefinicion : EventoDefinicionSO
     {
-        [SerializeField, Min(0)] private int alcance = 1;
-        [SerializeField, Min(0)] private int danioHidratacion = 10;
+        // UT 1811. No [Min]: a negative value must reach BuscarError so the console explains it.
+        [SerializeField] private int alcance = 1;
+        [SerializeField] private int danioHidratacion = 10;
+
+        /// <inheritdoc />
+        protected override int Alcance => alcance;
+
+        /// <inheritdoc />
+        protected override int DanioDelEfecto => danioHidratacion;
 
         /// <inheritdoc />
         protected override IEfectoDeEvento CrearEfecto() => new EfectoDeshidratacion(alcance, danioHidratacion);

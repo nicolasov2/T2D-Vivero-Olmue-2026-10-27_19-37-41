@@ -4,8 +4,8 @@ using System;
 namespace T2D.Dominio
 {
     /// <summary>
-    /// Farmer's central water tank at the end of every route. Minimal version of UT 1750 so that
-    /// stress events (1688, 1689, 1690) can drain it.
+    /// UT 1750. Farmer's central water tank at the end of every route. Stress events (1688, 1689,
+    /// 1690) drain it, and it warns once when it runs dry.
     /// </summary>
     public sealed class Silo
     {
@@ -24,6 +24,9 @@ namespace T2D.Dominio
 
         /// <summary>Raised when the stored water changes.</summary>
         public event Action? Cambio;
+
+        /// <summary>UT 1750. Raised once, when the water reaches 0.</summary>
+        public event Action? Agotado;
 
         /// <summary>Cell of the silo.</summary>
         public Posicion Posicion { get; }
@@ -49,10 +52,16 @@ namespace T2D.Dominio
             }
 
             var descontada = Math.Min(agua, Agua);
-            Agua -= descontada;
-            if (descontada > 0)
+            if (descontada == 0)
             {
-                Cambio?.Invoke();
+                return 0;
+            }
+
+            Agua -= descontada;
+            Cambio?.Invoke();
+            if (EstaAgotado)
+            {
+                Agotado?.Invoke();
             }
 
             return descontada;

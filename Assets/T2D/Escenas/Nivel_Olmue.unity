@@ -317,6 +317,8 @@ GameObject:
   - component: {fileID: 1096590737}
   - component: {fileID: 1096590736}
   - component: {fileID: 1096590735}
+  - component: {fileID: 1096590753}
+  - component: {fileID: 1096590754}
   m_Layer: 0
   m_Name: Partida
   m_TagString: Untagged
@@ -356,6 +358,20 @@ MonoBehaviour:
   prefabEvento: {fileID: 7112684854516114064, guid: 3454d3b21a7034bc88af2a6f068ec5f0, type: 3}
   intervalo: 4
   tamanoInicialDelPool: 30
+--- !u!114 &1096590754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1096590734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 415ce4c1fae04ab1adeae314f36b20bc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: T2D.Juego::T2D.Juego.VistaMicroaspersor
+  colorGota: {r: 0.18, g: 0.58, b: 0.98, a: 0.95}
+  gotasIniciales: 32
 --- !u!114 &1096590737
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -473,6 +489,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: T2D.Juego::T2D.Juego.VistaPasillos
   colorSeco: {r: 0.78, g: 0.62, b: 0.36, a: 1}
+--- !u!114 &1096590753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1096590734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf455ee4ccb84828b41ea2668b019748, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: T2D.Juego::T2D.Juego.VistaCobertura
+  colorCobertura: {r: 0.28, g: 0.66, b: 0.34, a: 0.1}
 --- !u!114 &1096590746
 MonoBehaviour:
   m_ObjectHideFlags: 0

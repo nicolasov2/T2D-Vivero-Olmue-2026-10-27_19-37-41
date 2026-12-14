@@ -61,6 +61,7 @@ namespace T2D.Herramientas
             PropiedadesSerializadas.Campo(serializado, "nombre").stringValue = nombre;
             PropiedadesSerializadas.Campo(serializado, "velocidad").floatValue = velocidad;
             PropiedadesSerializadas.Campo(serializado, "danioAlSilo").intValue = danioAlSilo;
+            PropiedadesSerializadas.Campo(serializado, "intensidad").intValue = 3;
             PropiedadesSerializadas.Campo(serializado, "color").colorValue = Colores.Hex(colorHex);
         }
     }

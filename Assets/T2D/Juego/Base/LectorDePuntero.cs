@@ -30,5 +30,15 @@ namespace T2D.Juego
             return Input.GetMouseButtonDown(0);
 #endif
         }
+
+        /// <summary>True on the frame Escape is pressed, using the active input backend.</summary>
+        public static bool SePresionoEscapeEsteFrame()
+        {
+#if ENABLE_INPUT_SYSTEM && T2D_INPUT_SYSTEM
+            return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(KeyCode.Escape);
+#endif
+        }
     }
 }

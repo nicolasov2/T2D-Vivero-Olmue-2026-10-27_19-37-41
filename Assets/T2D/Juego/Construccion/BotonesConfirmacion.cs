@@ -37,7 +37,11 @@ namespace T2D.Juego
             var ancla = EstiloInterfaz.MundoAVirtual(_partida.Camara, _mapa.CentroDe(previa.Posicion));
             var zona = new Rect(ancla.x - AnchoBoton - (Separacion / 2f), ancla.y + DistanciaBajoCasilla, (AnchoBoton * 2f) + Separacion, AltoBoton);
             _zonas.Registrar(zona);
-            if (GUI.Button(new Rect(zona.x, zona.y, AnchoBoton, AltoBoton), "Confirmar", EstiloInterfaz.Boton))
+            var habilitadoAnterior = GUI.enabled;
+            GUI.enabled = _partida.Selector.PuedeConfirmar(_partida.Nivel.Construccion);
+            var confirmar = GUI.Button(new Rect(zona.x, zona.y, AnchoBoton, AltoBoton), "Confirmar", EstiloInterfaz.Boton);
+            GUI.enabled = habilitadoAnterior;
+            if (confirmar)
             {
                 Confirmar();
             }
