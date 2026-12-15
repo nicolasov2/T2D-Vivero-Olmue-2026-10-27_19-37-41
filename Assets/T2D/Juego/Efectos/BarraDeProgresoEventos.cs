@@ -5,6 +5,7 @@ namespace T2D.Juego
     /// <summary>
     /// Compact botanical-styled progress pill centered directly beneath the top bar showing how many
     /// level events have spawned, resolved and remain active without overlapping map cells or HUD labels.
+    /// Fase 7. With waves the label reads "Oleada N de M".
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Partida), typeof(ZonasDeInterfaz))]
@@ -21,6 +22,7 @@ namespace T2D.Juego
 
         private Partida _partida;
         private ZonasDeInterfaz _zonas;
+        private GeneradorDeEventos _generador;
         private TemaBotanico _tema;
 
         /// <inheritdoc />
@@ -28,6 +30,7 @@ namespace T2D.Juego
         {
             _partida = partida;
             _zonas = GetComponent<ZonasDeInterfaz>();
+            TryGetComponent(out _generador);
         }
 
         private void OnDestroy()
@@ -72,7 +75,11 @@ namespace T2D.Juego
             var fraccionActivos = Mathf.Clamp01((float)estado.Activos / total);
 
             var rectEtiqueta = new Rect(panel.x + MargenHorizontal, panel.y, AnchoEtiqueta, altoPanel);
-            GUI.Label(rectEtiqueta, $"Evento {estado.Aparecidos} de {total}", _tema.EtiquetaBarra);
+            var oleadas = _generador != null ? _generador.Oleadas : null;
+            var etiqueta = oleadas != null
+                ? $"Oleada {oleadas.IndiceDeOleada + 1} de {oleadas.Plan.Oleadas.Count}"
+                : $"Evento {estado.Aparecidos} de {total}";
+            GUI.Label(rectEtiqueta, etiqueta, _tema.EtiquetaBarra);
 
             var xPista = rectEtiqueta.xMax + SeparacionInterna;
             var anchoPista = Mathf.Max(40f, anchoPanel - (2f * MargenHorizontal) - AnchoEtiqueta - AnchoPorcentaje - (2f * SeparacionInterna));
@@ -85,8 +92,8 @@ namespace T2D.Juego
 
             TooltipInterfaz.Mostrar(
                 panel,
-                "Progreso del nivel",
-                $"Resueltos: {resueltos} · Activos: {estado.Activos} · Por aparecer: {pendientes}\nDetén todos los eventos protegiendo el silo de agua.");
+                oleadas != null ? _generador.TituloDeOleada() : "Progreso del nivel",
+                $"Evento {estado.Aparecidos} de {total} · Resueltos: {resueltos} · Activos: {estado.Activos} · Por aparecer: {pendientes}\nDetén todos los eventos protegiendo el silo de agua.");
         }
 
         private void DibujarPista(Rect pista, float fraccionResueltos, float fraccionActivos, int total)

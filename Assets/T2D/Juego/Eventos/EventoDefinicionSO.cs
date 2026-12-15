@@ -1,3 +1,4 @@
+#nullable enable
 using T2D.Dominio;
 using UnityEngine;
 
@@ -21,12 +22,17 @@ namespace T2D.Juego
         [SerializeField] private int recompensaAgua;
         [Tooltip("Créditos de energía que otorga al neutralizar el evento. No puede ser negativo; si no, la partida no parte.")]
         [SerializeField] private int recompensaEnergia;
+        [Tooltip("Illustration on the map. Empty: T2DArte/Evento_* for this kind, and the prefab disc tinted with Color if that is missing too.")]
+        [SerializeField] private Sprite? spriteVisual = null;
 
         /// <summary>Name shown to the player.</summary>
         public string Nombre => nombre;
 
         /// <summary>Tint of the event on the map.</summary>
         public Color Color => color;
+
+        /// <summary>Fase 6. Illustration of the event; null keeps the prefab disc tinted with <see cref="Color"/>.</summary>
+        public Sprite? SpriteVisual => spriteVisual != null ? spriteVisual : BibliotecaDeArte.SpriteDeEvento(BibliotecaDeArte.EstiloDe(this));
 
         /// <summary>Water credits awarded when this event is neutralized.</summary>
         public int RecompensaAgua => recompensaAgua;

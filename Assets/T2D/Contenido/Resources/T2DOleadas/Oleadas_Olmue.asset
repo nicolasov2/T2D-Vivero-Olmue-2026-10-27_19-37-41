@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a4d037ac2c1407884c6cf26bc023c63, type: 3}
+  m_Name: Oleadas_Olmue
+  m_EditorClassIdentifier: T2D.Juego::T2D.Juego.PlanDeOleadasSO
+  oleadas:
+  - nombre: Primeros Calores
+    eventos:
+    - evento: {fileID: 11400000, guid: ffb3e4a077e784ecb99f3a1dd6674450, type: 2}
+      cantidad: 1
+    - evento: {fileID: 11400000, guid: 74e3859ef5c83404884d024ea0a9a413, type: 2}
+      cantidad: 1
+    - evento: {fileID: 11400000, guid: db23f06a4ed6d4c1282f397e6f2e918b, type: 2}
+      cantidad: 1
+    intervalo: 4.5
+    segundosDePreparacion: 12
+  - nombre: Vientos del Valle
+    eventos:
+    - evento: {fileID: 11400000, guid: 74e3859ef5c83404884d024ea0a9a413, type: 2}
+      cantidad: 2
+    - evento: {fileID: 11400000, guid: ffb3e4a077e784ecb99f3a1dd6674450, type: 2}
+      cantidad: 1
+    - evento: {fileID: 11400000, guid: db23f06a4ed6d4c1282f397e6f2e918b, type: 2}
+      cantidad: 1
+    intervalo: 4
+    segundosDePreparacion: 15
+  - nombre: "Sequ\xEDa de La Campana"
+    eventos:
+    - evento: {fileID: 11400000, guid: ffb3e4a077e784ecb99f3a1dd6674450, type: 2}
+      cantidad: 2
+    - evento: {fileID: 11400000, guid: db23f06a4ed6d4c1282f397e6f2e918b, type: 2}
+      cantidad: 2
+    - evento: {fileID: 11400000, guid: 74e3859ef5c83404884d024ea0a9a413, type: 2}
+      cantidad: 1
+    intervalo: 3.5
+    segundosDePreparacion: 0
+  bonificacionAgua: 15
+  bonificacionEnergia: 0

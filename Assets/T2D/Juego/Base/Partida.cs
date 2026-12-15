@@ -138,6 +138,8 @@ namespace T2D.Juego
             Asegurar<AdaptadorAudioDePartida>();
             Asegurar<TooltipInterfaz>();
             Asegurar<PanelDeReemplazo>();
+            Asegurar<DecoradorVisualDelVivero>();
+            Asegurar<EstelaDeEventos>();
         }
 
         private string BuscarReferenciaFaltante()
