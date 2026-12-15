@@ -1,4 +1,5 @@
 using System;
+using T2D.Dominio;
 using UnityEngine;
 
 namespace T2D.Juego
@@ -94,6 +95,14 @@ namespace T2D.Juego
             VientoDefinicion => EventoViento,
             DeshidratacionDefinicion => EventoDeshidratacion,
             _ => EventoGenerico,
+        };
+
+        /// <summary>Returns a matching procedural icon when an achievement has no custom sprite.</summary>
+        public static Texture2D ParaLogro(TipoCondicionLogro condicion) => condicion switch
+        {
+            TipoCondicionLogro.EstacionesConstruidas => Camara,
+            TipoCondicionLogro.EventosNeutralizados => Neutralizados,
+            _ => Neutralizados,
         };
 
         private static Texture2D Asegurar(ref Texture2D cache, string nombre, Func<float, float, Color> pixel)

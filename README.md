@@ -42,8 +42,16 @@ Cada 4 segundos aparece un evento, en este orden: ola de calor (naranja), viento
 | Próximo evento | Arriba a la izquierda | Nombre y color del evento que viene y los segundos que faltan. En pausa dice "En pausa". |
 | Leyenda | Bajo el próximo evento | Qué significa cada color: tipos de casilla y tipos de evento. |
 | Velocidad | Arriba a la derecha | **Pausa**, **x1**, **x2** y **x3**. Al salir de Play vuelve a x1. |
+| Logros | Bajo el control de velocidad | Consulta hitos, estado y progreso. Desbloquear uno muestra un aviso sin pausar la partida; Escape cierra el panel antes de abrir la pausa. |
 
 Los paneles laterales caben junto al mapa con la vista Game en 16:9 o más ancha.
+
+### Logros (UT 1702)
+
+El catálogo `CatalogoLogros` se crea en `Contenido/` al generar la escena. Puedes editar sus
+identificadores, nombres, descripciones, íconos, condiciones y objetivos desde el Inspector.
+La configuración inicial incluye metas por construir cámaras y neutralizar eventos; el progreso
+y los desbloqueos se mantienen durante la partida actual.
 
 ### Lo que se ve en el mapa
 
@@ -81,6 +89,7 @@ Todo lo configurable se edita en `Contenido/`, sin tocar código:
 - `Nivel_Olmue`: rutas, pasillos, casillas bloqueadas, silo y créditos.
 - `Camara_SBC`: costo, radio e integridad.
 - `Ola_de_calor`, `Viento_fuerte` y `Vector_de_deshidratacion`: velocidad, daño y alcance.
+- `CatalogoLogros`: hitos disponibles y sus condiciones de desbloqueo.
 
 El arte es opcional y se aplica al jugar, sin tocar `Generado/` ni la escena: `Camara_SBC` acepta `spriteBase` y `spriteCabeza`, y cada evento acepta `spriteVisual`. Vacíos usan el PNG de `Arte/Resources/T2DArte` con el mismo nombre y, si ese PNG falta, el dibujo de respaldo de siempre.
 

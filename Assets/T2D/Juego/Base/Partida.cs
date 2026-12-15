@@ -89,6 +89,7 @@ namespace T2D.Juego
             EncuadrarCamara();
             AsegurarPartesDelSprint2();
             AsegurarMejoras();
+            AsegurarLogros();
             TryGetComponent(out _efectoCamara);
             foreach (var parte in GetComponents<IParteDePartida>())
             {
@@ -139,6 +140,12 @@ namespace T2D.Juego
             Asegurar<TooltipInterfaz>();
             Asegurar<DecoradorVisualDelVivero>();
             Asegurar<EstelaDeEventos>();
+        }
+
+        private void AsegurarLogros()
+        {
+            Asegurar<GestorDeLogrosPartida>();
+            Asegurar<PanelDeLogros>();
         }
 
         private string BuscarReferenciaFaltante()

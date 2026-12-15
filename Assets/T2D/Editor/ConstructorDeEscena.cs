@@ -102,7 +102,7 @@ namespace T2D.Herramientas
                 renderer.sharedMaterial = recursos.Material;
             }
 
-            var partida = ArmarPartida(grid, tilemap, recursos);
+            var partida = ArmarPartida(grid, tilemap, recursos, contenido.CatalogoLogros);
             PropiedadesSerializadas.Asignar(partida, "nivel", contenido.Nivel);
             PropiedadesSerializadas.AsignarLista(partida.GetComponent<PanelDeConstruccion>(), "estaciones", contenido.Camara);
             PropiedadesSerializadas.Asignar(partida.GetComponent<ControladorDeConstruccion>(), "prefabEstacion", prefabEstacion.GetComponent<VistaEstacion>());
@@ -123,7 +123,7 @@ namespace T2D.Herramientas
             objeto.AddComponent<AudioListener>();
         }
 
-        private static Partida ArmarPartida(Grid grid, Tilemap tilemap, Recursos recursos)
+        private static Partida ArmarPartida(Grid grid, Tilemap tilemap, Recursos recursos, CatalogoLogrosSO catalogoLogros)
         {
             var objeto = new GameObject("Partida");
             var partida = objeto.AddComponent<Partida>();
@@ -141,7 +141,10 @@ namespace T2D.Herramientas
             objeto.AddComponent<PanelDeEstacion>();
             objeto.AddComponent<GeneradorDeEventos>();
             objeto.AddComponent<VistaMicroaspersor>();
+            var gestorDeLogros = objeto.AddComponent<GestorDeLogrosPartida>();
+            objeto.AddComponent<PanelDeLogros>();
             objeto.AddComponent<DibujoDeRuta>();
+            PropiedadesSerializadas.Asignar(gestorDeLogros, "catalogo", catalogoLogros);
             PropiedadesSerializadas.Editar(partida, serializado =>
             {
                 Asignar(serializado, "paleta", recursos.Paleta);
