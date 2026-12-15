@@ -242,7 +242,7 @@ namespace T2D.Juego
 
             if (_tieneGenerador)
             {
-                var aviso = _aviso.Dibujar(origen, anchoColumna, _generador);
+                var aviso = _aviso.Dibujar(origen, anchoColumna, _generador, PartidaInteractiva());
                 _zonas.Registrar(aviso);
                 origen = new Vector2(margen, aviso.yMax + EstiloInterfaz.SeparacionPaneles);
             }
@@ -260,11 +260,14 @@ namespace T2D.Juego
                 anchoColumna,
                 ControlDeVelocidad.Alto);
             _zonas.Registrar(panel);
-            var enCurso = _partida.Nivel != null
-                && _partida.Nivel.Estado.Fase == FasePartida.EnCurso
-                && (_flujo == null || !_flujo.EstaEnMenuDePausa);
-            _velocidad.Dibujar(panel, enCurso);
+            _velocidad.Dibujar(panel, PartidaInteractiva());
         }
+
+        // The match is on and the pause menu is closed, so HUD buttons may act.
+        private bool PartidaInteractiva() =>
+            _partida.Nivel != null
+            && _partida.Nivel.Estado.Fase == FasePartida.EnCurso
+            && (_flujo == null || !_flujo.EstaEnMenuDePausa);
 
         private static Color ColorDeSilo(float fraccion, bool agotado)
         {

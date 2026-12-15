@@ -11,9 +11,11 @@ namespace T2D.Juego
     /// UT 1688. Spawns stress events at a fixed interval, cycling through the configured kinds and the
     /// level routes (temporary until the waves UT, 1790). Events come from a pre-warmed object pool.
     /// UT 1755. Stops after the level's number of events and tells the match when each one ends.
+    /// Fase 7. With a valid wave plan the events come in waves (GeneradorDeEventos.Oleadas.cs); this
+    /// fixed-interval loop stays as the fallback.
     /// </summary>
     [RequireComponent(typeof(Partida))]
-    public sealed class GeneradorDeEventos : MonoBehaviour, IParteDePartida
+    public sealed partial class GeneradorDeEventos : MonoBehaviour, IParteDePartida
     {
         [SerializeField] private EventoDefinicionSO[] eventos = Array.Empty<EventoDefinicionSO>();
         [SerializeField] private VistaEventoEstres prefabEvento = null;
@@ -37,6 +39,9 @@ namespace T2D.Juego
 
         /// <summary>Configured seconds between stress event spawns.</summary>
         public float Intervalo => intervalo;
+
+        /// <summary>Fase 7. Seconds between spawns right now: the current wave's, or <see cref="Intervalo"/> without waves.</summary>
+        public float IntervaloActual => OleadasEnCurso ? _oleadas.OleadaActual.Intervalo : intervalo;
 
         /// <summary>UT 1751. Domain events currently moving on routes.</summary>
         public IReadOnlyList<EventoEstres> EventosActivos =>
@@ -79,11 +84,12 @@ namespace T2D.Juego
                 defaultCapacity: tamanoInicialDelPool,
                 maxSize: tamanoInicialDelPool * 2);
             Precalentar();
+            PrepararOleadas();
         }
 
         private void Update()
         {
-            if (!PuedeAparecer)
+            if (!PuedeAparecer || AvanzarOleadas())
             {
                 return;
             }
@@ -91,7 +97,9 @@ namespace T2D.Juego
             var debidos = _temporizador.Avanzar(Time.deltaTime);
             for (var i = 0; i < debidos && PuedeAparecer; i++)
             {
-                Aparecer();
+                var definicion = eventos[_siguienteEvento];
+                _siguienteEvento = (_siguienteEvento + 1) % eventos.Length;
+                Aparecer(definicion);
             }
         }
 
@@ -105,21 +113,23 @@ namespace T2D.Juego
                 return false;
             }
 
+            if (OleadasEnCurso)
+            {
+                return TryObtenerProximoDeOleada(out proximo, out segundos);
+            }
+
             proximo = eventos[_siguienteEvento];
             segundos = _temporizador.SegundosParaElSiguiente;
             return true;
         }
 
-        private void Aparecer()
+        private void Aparecer(EventoDefinicionSO definicion)
         {
             var rutas = _partida.Nivel.Rutas;
             if (rutas.Count == 0)
             {
                 return;
             }
-
-            var definicion = eventos[_siguienteEvento];
-            _siguienteEvento = (_siguienteEvento + 1) % eventos.Length;
 
             // The assets can be edited during Play, after the check made by Partida.
             var error = definicion.BuscarError();
