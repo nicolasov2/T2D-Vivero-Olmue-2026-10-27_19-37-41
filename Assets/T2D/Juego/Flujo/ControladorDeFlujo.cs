@@ -5,9 +5,9 @@ using UnityEngine.SceneManagement;
 namespace T2D.Juego
 {
     /// <summary>
-    /// Centralizes match flow during gameplay: single Escape key handling (cancel placement before
-    /// toggling pause), opaque botanical-dark pause modal, speed restoration on resume, audio mute
-    /// sync, level restart and return to the main menu.
+    /// Centralizes match flow during gameplay: single Escape key handling (close overlays, cancel
+    /// placement, then toggle pause), opaque botanical-dark pause modal, speed restoration on resume,
+    /// audio mute sync, level restart and return to the main menu.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Partida), typeof(ZonasDeInterfaz), typeof(ControladorDeToques))]
@@ -156,6 +156,11 @@ namespace T2D.Juego
             if (EstaEnMenuDePausa)
             {
                 Reanudar();
+                return;
+            }
+
+            if (TryGetComponent<PanelDeLogros>(out var panelDeLogros) && panelDeLogros.CerrarSiEstaAbierto())
+            {
                 return;
             }
 

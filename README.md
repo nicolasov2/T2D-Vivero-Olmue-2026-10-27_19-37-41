@@ -42,7 +42,7 @@ Cada 4 segundos aparece un evento, en este orden: ola de calor (naranja), viento
 | Próximo evento | Arriba a la izquierda | Nombre y color del evento que viene y los segundos que faltan. En pausa dice "En pausa". |
 | Leyenda | Bajo el próximo evento | Qué significa cada color: tipos de casilla y tipos de evento. |
 | Velocidad | Arriba a la derecha | **Pausa**, **x1**, **x2** y **x3**. Al salir de Play vuelve a x1. |
-| Logros | Bajo el control de velocidad | Consulta hitos, estado y progreso. Desbloquear uno muestra un aviso sin pausar la partida. |
+| Logros | Bajo el control de velocidad | Consulta hitos, estado y progreso. Desbloquear uno muestra un aviso sin pausar la partida; Escape cierra el panel antes de abrir la pausa. |
 
 Los paneles laterales caben junto al mapa con la vista Game en 16:9 o más ancha.
 

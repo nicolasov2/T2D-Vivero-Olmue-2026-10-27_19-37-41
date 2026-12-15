@@ -18,6 +18,21 @@ namespace T2D.Juego
         private Vector2 _desplazamiento;
         private bool _abierto;
 
+        /// <summary>Opens the achievement panel.</summary>
+        public void AbrirPanelLogros() => _abierto = true;
+
+        /// <summary>Closes the panel when open and returns whether it handled the request.</summary>
+        public bool CerrarSiEstaAbierto()
+        {
+            if (!_abierto)
+            {
+                return false;
+            }
+
+            CerrarPanelLogros();
+            return true;
+        }
+
         public void Inicializar(Partida partida)
         {
             _gestor = GetComponent<GestorDeLogrosPartida>();
@@ -151,8 +166,6 @@ namespace T2D.Juego
 
             GUI.color = colorAnterior;
         }
-
-        private void AbrirPanelLogros() => _abierto = true;
 
         private void CerrarPanelLogros() => _abierto = false;
 
