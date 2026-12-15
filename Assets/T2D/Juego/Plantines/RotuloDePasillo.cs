@@ -73,11 +73,25 @@ namespace T2D.Juego
             var rect = RectDelRotulo(pasillo, mapa);
             _zonas.Registrar(rect);
             GUI.Box(rect, GUIContent.none, EstiloInterfaz.Caja);
-            GUI.Label(new Rect(rect.x + 10f, rect.y + 6f, Ancho - 20f, 24f), $"{NombreDe(pasillo.Especie)} · {pasillo.CantidadDePlantines} plantines", EstiloInterfaz.Titulo);
+            GUI.Label(new Rect(rect.x + 10f, rect.y + 6f, Ancho - 20f, 24f), $"{NombreDelPasillo(pasillo)} · {pasillo.CantidadDePlantines} plantines", EstiloInterfaz.Titulo);
             GUI.Label(new Rect(rect.x + 10f, rect.y + 32f, Ancho - 20f, 24f), $"Hidratación {pasillo.Hidratacion.Actual} % · {TextoDeMarchitos(pasillo.CantidadDeMarchitos)}", EstiloInterfaz.Texto);
         }
 
         private static string TextoDeMarchitos(int cantidad) => cantidad == 1 ? "1 marchito" : $"{cantidad} marchitos";
+
+        private static string NombreDelPasillo(PasilloDePlantines pasillo)
+        {
+            var especie = pasillo.Plantines[0].Especie;
+            foreach (var plantin in pasillo.Plantines)
+            {
+                if (plantin.Especie != especie)
+                {
+                    return "Cultivos mixtos";
+                }
+            }
+
+            return NombreDe(especie);
+        }
 
         // Above the row and inside the map sides, so it does not cover the side panels.
         private Rect RectDelRotulo(PasilloDePlantines pasillo, VistaMapa mapa)

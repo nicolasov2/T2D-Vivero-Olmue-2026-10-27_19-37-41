@@ -16,6 +16,7 @@ namespace T2D.Dominio
             Creditos = creditos;
             Estado = estado;
             Construccion = new ServicioDeConstruccion(cuadricula, creditos);
+            ReemplazoDePlantas = new ServicioDeReemplazoDePlantas(pasillos, creditos);
         }
 
         /// <summary>Level name.</summary>
@@ -41,5 +42,8 @@ namespace T2D.Dominio
 
         /// <summary>UT 1687 and 1766. Places and dismantles stations.</summary>
         public ServicioDeConstruccion Construccion { get; }
+
+        /// <summary>UT 1693. Validates and replaces seedlings on occupied plant cells.</summary>
+        public ServicioDeReemplazoDePlantas ReemplazoDePlantas { get; }
     }
 }

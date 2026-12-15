@@ -132,6 +132,7 @@ namespace T2D.Herramientas
             objeto.AddComponent<VistaPasillos>();
             objeto.AddComponent<VistaCobertura>();
             objeto.AddComponent<RotuloDePasillo>();
+            objeto.AddComponent<PanelDeReemplazo>();
             objeto.AddComponent<ControladorDeConstruccion>();
             objeto.AddComponent<PanelDeConstruccion>();
             objeto.AddComponent<VistaSeleccion>();

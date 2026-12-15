@@ -1,4 +1,6 @@
 #nullable enable
+using System;
+
 namespace T2D.Dominio
 {
     /// <summary>UT 1691. One seedling on one cell, with its own water level.</summary>
@@ -12,13 +14,16 @@ namespace T2D.Dominio
         }
 
         /// <summary>Species of the seedling.</summary>
-        public Especie Especie { get; }
+        public Especie Especie { get; private set; }
 
         /// <summary>Cell it grows on.</summary>
         public Posicion Posicion { get; }
 
         /// <summary>Water level of this seedling.</summary>
         public Hidratacion Hidratacion { get; } = new Hidratacion();
+
+        /// <summary>Raised after this seedling is replaced with another species.</summary>
+        public event Action<Plantin>? EspecieCambiada;
 
         /// <summary>UT 1752. Water stress index, from 0 (fully watered) to 100 (wilted).</summary>
         public int IndiceEstresHidrico => Hidratacion.Maxima - Hidratacion.Actual;
@@ -28,5 +33,12 @@ namespace T2D.Dominio
 
         /// <summary>True once the water level reaches 0.</summary>
         public bool EstaMarchito => Hidratacion.Actual == 0;
+
+        internal void ReemplazarPor(Especie especie)
+        {
+            Especie = especie;
+            Hidratacion.Restablecer();
+            EspecieCambiada?.Invoke(this);
+        }
     }
 }
