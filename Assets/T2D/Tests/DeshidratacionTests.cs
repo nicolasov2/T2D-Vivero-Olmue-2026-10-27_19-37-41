@@ -66,6 +66,27 @@ namespace T2D.Tests
         }
 
         [Test]
+        public void PA04_CamaraJuntoALaRuta_NoBloqueaElVectorNiSeDania()
+        {
+            var colocacion = _nivel.Construccion.IntentarColocar(
+                NivelDePrueba.Camara(),
+                NivelDePrueba.SueloLibre);
+            Assert.IsTrue(colocacion.EsExito);
+
+            var camara = colocacion.Valor;
+            var vector = NuevoVector(new EfectoDeshidratacion(2, 10));
+
+            var avance = vector.Avanzar(20f, _nivel);
+
+            Assert.AreEqual(AvanceEvento.LlegoAlSilo, avance);
+            Assert.IsTrue(vector.Recorrido.HaLlegado);
+            Assert.AreEqual(_nivel.Silo.Posicion, vector.Recorrido.CasillaActual);
+            Assert.AreSame(camara, _nivel.Construccion.EstacionEn(NivelDePrueba.SueloLibre));
+            Assert.IsTrue(camara.EstaOperativa);
+            Assert.AreEqual(camara.Definicion.IntegridadMaxima, camara.Integridad.Actual);
+        }
+
+        [Test]
         public void PA5_ConAlcanceCeroNoAlcanzaNingunPasillo()
         {
             NuevoVector(new EfectoDeshidratacion(0, 10)).Avanzar(20f, _nivel);
