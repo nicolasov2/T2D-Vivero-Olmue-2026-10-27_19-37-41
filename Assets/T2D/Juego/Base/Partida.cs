@@ -137,6 +137,7 @@ namespace T2D.Juego
             Asegurar<BarraDeProgresoEventos>();
             Asegurar<AdaptadorAudioDePartida>();
             Asegurar<TooltipInterfaz>();
+            Asegurar<PanelDeReemplazo>();
             Asegurar<DecoradorVisualDelVivero>();
             Asegurar<EstelaDeEventos>();
         }

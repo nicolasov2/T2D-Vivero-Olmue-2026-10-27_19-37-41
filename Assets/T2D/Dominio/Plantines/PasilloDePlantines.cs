@@ -25,7 +25,7 @@ namespace T2D.Dominio
             Hidratacion = new HidratacionPromedio(Plantines);
         }
 
-        /// <summary>Species of the seedlings.</summary>
+        /// <summary>Species assigned when this row was created; individual seedlings may later differ.</summary>
         public Especie Especie { get; }
 
         /// <summary>Cells of the row.</summary>
@@ -45,6 +45,10 @@ namespace T2D.Dominio
 
         /// <summary>True when the cell belongs to the row.</summary>
         public bool Contiene(Posicion posicion) => _casillas.Contains(posicion);
+
+        /// <summary>Seedling on the cell; <c>null</c> when it is outside this row.</summary>
+        public Plantin? PlantinEn(Posicion posicion) =>
+            Plantines.FirstOrDefault(plantin => plantin.Posicion == posicion);
 
         /// <summary>UT 1690. Lowers the water level of every seedling of the row.</summary>
         public void Deshidratar(int cantidad)

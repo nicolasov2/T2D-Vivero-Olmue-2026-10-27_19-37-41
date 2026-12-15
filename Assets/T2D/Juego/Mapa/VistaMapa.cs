@@ -84,8 +84,8 @@ namespace T2D.Juego
             _partida.Tilemap.ClearAllTiles();
             foreach (var casilla in nivel.Cuadricula.Casillas())
             {
-                var pasillo = nivel.Pasillos.PasilloEn(casilla.Posicion);
-                var especie = pasillo == null ? Especie.Palto : pasillo.Especie;
+                var plantin = nivel.Pasillos.PlantinEn(casilla.Posicion);
+                var especie = plantin == null ? Especie.Palto : plantin.Especie;
                 _partida.Tilemap.SetTile(ACelda(casilla.Posicion), _partida.Paleta.TileDe(casilla.Tipo, especie));
             }
         }

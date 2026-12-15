@@ -43,6 +43,9 @@ namespace T2D.Dominio
         public PasilloDePlantines? PasilloEn(Posicion posicion) =>
             _pasillos.FirstOrDefault(pasillo => pasillo.Contiene(posicion));
 
+        /// <summary>Seedling on the cell; <c>null</c> when the cell has no seedlings.</summary>
+        public Plantin? PlantinEn(Posicion posicion) => PasilloEn(posicion)?.PlantinEn(posicion);
+
         private static string BuscarError(IReadOnlyList<Posicion> casillas, LimitesDelMapa limites, HashSet<Posicion> usadas, int numero)
         {
             foreach (var casilla in casillas)

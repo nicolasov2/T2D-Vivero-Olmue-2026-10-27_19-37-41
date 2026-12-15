@@ -21,6 +21,9 @@ namespace T2D.Juego
         /// <summary>UT 1686. Seedling row touched last; shows its label.</summary>
         public PasilloDePlantines PasilloSeleccionado { get; private set; }
 
+        /// <summary>UT 1693. Seedling cell touched last; enables its replacement action.</summary>
+        public Plantin PlantinSeleccionado { get; private set; }
+
         /// <inheritdoc />
         public void Inicializar(Partida partida)
         {
@@ -44,6 +47,7 @@ namespace T2D.Juego
         {
             EstacionSeleccionada = null;
             PasilloSeleccionado = null;
+            PlantinSeleccionado = null;
             _partida.Selector.Cancelar();
         }
 
@@ -110,6 +114,7 @@ namespace T2D.Juego
             var selector = _partida.Selector;
             EstacionSeleccionada = null;
             PasilloSeleccionado = null;
+            PlantinSeleccionado = null;
             if (selector.Estado is EstacionElegida || selector.Estado is Previsualizando)
             {
                 selector.Seleccionar(posicion);
@@ -125,6 +130,7 @@ namespace T2D.Juego
             }
 
             PasilloSeleccionado = _partida.Nivel.Pasillos.PasilloEn(posicion);
+            PlantinSeleccionado = _partida.Nivel.Pasillos.PlantinEn(posicion);
             selector.Seleccionar(posicion);
         }
     }

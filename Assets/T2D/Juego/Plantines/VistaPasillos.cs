@@ -19,6 +19,7 @@ namespace T2D.Juego
         [SerializeField] private Color colorPlantinSeco = new Color(0.55f, 0.4f, 0.22f);
 
         private readonly List<(Hidratacion hidratacion, Action alCambiar)> _suscripciones = new List<(Hidratacion, Action)>();
+        private readonly List<(Plantin plantin, Action<Plantin> alCambiar)> _suscripcionesEspecie = new List<(Plantin, Action<Plantin>)>();
         private readonly Dictionary<Plantin, SpriteRenderer> _dibujos = new Dictionary<Plantin, SpriteRenderer>();
         private Partida _partida;
 
@@ -35,6 +36,9 @@ namespace T2D.Juego
                     Action alCambiar = () => Actualizar(plantin);
                     plantin.Hidratacion.Cambio += alCambiar;
                     _suscripciones.Add((plantin.Hidratacion, alCambiar));
+                    Action<Plantin> alCambiarEspecie = _ => Actualizar(plantin);
+                    plantin.EspecieCambiada += alCambiarEspecie;
+                    _suscripcionesEspecie.Add((plantin, alCambiarEspecie));
                 }
             }
         }
@@ -89,6 +93,11 @@ namespace T2D.Juego
             foreach (var (hidratacion, alCambiar) in _suscripciones)
             {
                 hidratacion.Cambio -= alCambiar;
+            }
+
+            foreach (var (plantin, alCambiar) in _suscripcionesEspecie)
+            {
+                plantin.EspecieCambiada -= alCambiar;
             }
         }
     }
